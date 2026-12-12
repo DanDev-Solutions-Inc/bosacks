@@ -1,20 +1,47 @@
+import Link from "next/link";
+
 import { ButtonProps } from "../interfaces/ButtonProps";
 
-const Button = ({ isSubmit, text, onClick, disabled }: ButtonProps) => {
+const variants = {
+  primary:
+    "bg-primary border-primary text-white hover:bg-white hover:text-primary",
+  secondary:
+    "bg-white border-neutral-300 text-black hover:border-primary hover:text-primary",
+};
+
+const Button = ({
+  text,
+  href,
+  isSubmit,
+  onClick,
+  disabled,
+  variant = "primary",
+  className = "",
+}: ButtonProps) => {
+  const classes = `inline-flex h-10 items-center justify-center whitespace-nowrap rounded border px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed ${variants[variant]} ${className}`;
+
+  if (href) {
+    const isExternal = /^https?:/.test(href);
+    return (
+      <Link
+        href={href}
+        onClick={onClick}
+        className={classes}
+        {...(isExternal && { target: "_blank", rel: "noreferrer" })}
+      >
+        {text}
+      </Link>
+    );
+  }
+
   return (
     <button
-      className="bg-primary border-2 border-primary text-white text-[14px] font-medium py-2 px-4 rounded-[4px] w-full hover:bg-white hover:text-primary transition-all"
+      className={classes}
       type={isSubmit ? "submit" : "button"}
-      onClick={() => {
-        if (onClick) {
-          onClick();
-        }
-      }}
+      onClick={onClick}
       disabled={disabled}
     >
-      <>
-        <div>{text}</div>
-      </>
+      {text}
     </button>
   );
 };

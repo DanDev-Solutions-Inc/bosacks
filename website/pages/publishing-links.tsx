@@ -19,7 +19,7 @@ const PublishingLinks = ({
         description="Publishing industry links and resources recommended by BoSacks."
         path="/publishing-links"
       />
-      <section className="container flex justify-center text-center align-center mt-20 publishing min-h-[500px]">
+      <section className="container flex justify-center text-center publishing">
         <div>
           <div className="mb-5">
             <PortableText

@@ -15,7 +15,7 @@ const Advertise = ({ configuration }: AdvertisePageProps) => {
         description="Advertise with BoSacks and reach publishing executives, editors and media professionals through the Heard on the Web newsletter."
         path="/advertise"
       />
-      <section className="container mt-20 advertise min-h-[80vh]">
+      <section className="container advertise">
         <div>
           <PortableText
             value={configuration.advertiseDescription}

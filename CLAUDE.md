@@ -46,7 +46,7 @@ npm run start    # Run migration script
 Content is authored in Sanity Studio (cms/) and fetched by the Next.js frontend via the Sanity client using GROQ queries. There are no Next.js API routes.
 
 - Initial page data is fetched in each page's `getServerSideProps`.
-- `/articles` also queries Sanity **directly from the browser** for search, sorting, category filtering, and infinite scroll, and the navbar and footer each fetch the `global` document client-side. This is why `next.config.js` inlines `SANITY_PROJECT_ID` and `SANITY_DATASET` through `env`. `client.tsx` ships to the browser, so never add a token to it.
+- `/articles` also queries Sanity **directly from the browser** for search, sorting, category filtering, and infinite scroll, and the navbar and footer share one client-side fetch of the `global` document (`hooks/useGlobal.ts`). This is why `next.config.js` inlines `SANITY_PROJECT_ID` and `SANITY_DATASET` through `env`. `client.tsx` ships to the browser, so never add a token to it. Outside production hosts, browser queries go through the `/sanity` rewrite in `next.config.js`, because Sanity's CORS allowlist rejects other origins.
 - Helpers in `groq-helper.ts` return a `[query, params]` tuple; call them as `client.fetch(...getArticleQuery(slug))`. Pass user input as `$params`, never by interpolating it into the query.
 
 The documented website env and the Studio both point at the `production` dataset. Project ID and dataset are hardcoded in `cms/sanity.config.ts` and `cms/sanity.cli.ts`.
@@ -106,7 +106,9 @@ Website types in `website/interfaces/sanity/` are handwritten, not generated. Wh
 Tailwind CSS with a custom theme:
 - Primary color: `#5C0E06`
 - Container max-width: `1000px`
-- `tailwind.config.js` only scans `pages/` and `components/`; classes used only in `layout/` are not generated
+- Vertical page spacing is set once on `<main>` in `layout/page.tsx`; pages should not add their own top or bottom margins
+- Use `components/button.tsx` for every button and button-styled link (pass `href` for links)
+- Put element defaults in `@layer base` in `globals.css` so utility classes can override them
 - Custom styles in `website/styles/globals.css`
 
 ## No Testing Framework

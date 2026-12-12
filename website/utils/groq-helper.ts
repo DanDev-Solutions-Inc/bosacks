@@ -28,6 +28,7 @@ export const getArticlesQuery = (
   return [
     `
 *[_type == "article" ${filter}]{
+  _id,
   title,
   slug,
   publishedDate,
@@ -36,7 +37,7 @@ export const getArticlesQuery = (
   "category": category->title,
   "author": author->title,
   "categorySlug": category->slug,
-} | order(${safeOrder})[$start...$end]
+} | order(${safeOrder}, _id)[$start...$end]
 `,
     { ...params, start, end },
   ];

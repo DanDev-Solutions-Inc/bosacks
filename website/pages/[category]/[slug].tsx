@@ -1,12 +1,11 @@
 import { GetServerSideProps } from "next";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import { PortableText } from "@portabletext/react";
 import { dateHelper } from "@utils/date-helper";
 
 import { client } from "@client";
 import { getArticleQuery } from "@utils/groq-helper";
-import { urlFor } from "@utils/image-helper";
+import { getCroppedDimensions, urlFor } from "@utils/image-helper";
 import { components } from "@components/components";
 import Seo from "@components/seo";
 import {
@@ -14,8 +13,6 @@ import {
   getArticleJsonLd,
   getArticlePath,
 } from "@utils/seo-helper";
-
-const CategoryPill = dynamic(() => import("@components/category-pill"));
 
 const Article = ({ article }: any) => {
   return (
@@ -47,8 +44,8 @@ const Article = ({ article }: any) => {
           }),
         }}
       />
-      <article className="max-w-[800px] mx-auto px-[25px] my-10">
-        <h1 className="text-[22px] md:text-[28px] leading-[100%] font-bold mb-4">
+      <article className="mx-auto max-w-[800px] px-6">
+        <h1 className="text-[22px] md:text-[28px] leading-tight font-bold mb-4">
           {article.title}
         </h1>
         <div className="flex space-x-4 mb-4">
@@ -60,27 +57,15 @@ const Article = ({ article }: any) => {
           </p>
         </div>
         <div>
-          {article.image ? (
-            <div className="relative mb-4">
-              <Image
-                src={urlFor(article.image).url()}
-                alt={article.title}
-                width={1024}
-                height={350}
-                priority
-              />
-            </div>
-          ) : (
-            <div className="relative mb-4">
-              <CategoryPill category={article.category} />
-              <Image
-                src="/assets/article-image-placeholder.jpeg"
-                alt={article.title}
-                width={1024}
-                height={350}
-                priority
-              />
-            </div>
+          {article.image?.asset && (
+            <Image
+              src={urlFor(article.image).url()}
+              alt={article.title}
+              {...getCroppedDimensions(article.image)}
+              sizes="(min-width: 800px) 752px, 100vw"
+              priority
+              className="mx-auto mb-6 rounded"
+            />
           )}
         </div>
         <div className="article text-[#333]">
