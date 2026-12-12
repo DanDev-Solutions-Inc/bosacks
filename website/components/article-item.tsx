@@ -11,7 +11,7 @@ const ArticleItem = ({ article }: ArticleItemProps) => {
   return (
     <Link href={getArticlePath(article)} className="group flex flex-col">
       <ArticleImage article={article} />
-      <h2 className="mt-4 text-[22px] font-bold leading-tight transition-colors group-hover:text-primary">
+      <h2 className="mt-4 text-lg font-bold leading-tight transition-colors group-hover:text-primary">
         {article.title}
       </h2>
       <p className="mb-0 mt-2 text-sm text-[#333]">

@@ -11,7 +11,7 @@ const FeaturedArticle = ({ article }: FeaturedArticleProps) => {
   const path = getArticlePath(article);
 
   return (
-    <section className="container mb-10 grid gap-6 md:mb-12 md:grid-cols-2">
+    <section className="container mb-10 grid gap-6 md:mb-12 md:grid-cols-[2fr_3fr]">
       <Link href={path}>
         <ArticleImage article={article} priority />
       </Link>

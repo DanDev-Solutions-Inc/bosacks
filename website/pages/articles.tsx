@@ -76,7 +76,7 @@ const Articles: NextPage<ArticlesPageProps> = ({
 
         {isLoading && (
           <ArticleGrid>
-            <ArticleSkeletons count={4} />
+            <ArticleSkeletons count={6} />
           </ArticleGrid>
         )}
 
@@ -96,7 +96,7 @@ const Articles: NextPage<ArticlesPageProps> = ({
             next={loadMore}
             hasMore={hasMore && status !== "error"}
             scrollThreshold="800px"
-            loader={<ArticleSkeletons count={2} />}
+            loader={<ArticleSkeletons count={3} />}
             className={articleGridClass}
           >
             {listedArticles.map((article) => (

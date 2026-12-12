@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 
-export const articleGridClass = "grid gap-x-6 gap-y-10 md:grid-cols-2";
+export const articleGridClass =
+  "grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3";
 
 export const ArticleSkeleton = () => (
   <div aria-hidden="true" className="animate-pulse motion-reduce:animate-none">
