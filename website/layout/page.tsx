@@ -9,7 +9,7 @@ const Page = ({ children }: LayoutProps) => {
       <RouteProgress />
       <Navbar />
       {/* Vertical page spacing lives here so every page matches. */}
-      <main id="page-wrap" className="grow py-8 md:py-12">
+      <main id="page-wrap" className="grow py-8 [overflow-wrap:anywhere] md:py-12">
         {children}
       </main>
       <Footer />
