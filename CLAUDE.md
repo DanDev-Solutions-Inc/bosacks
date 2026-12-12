@@ -12,7 +12,7 @@ This monorepo contains three packages:
 
 ## Development Commands
 
-All commands are run from within the relevant subdirectory; there is no root `package.json` or workspace. Requires Node >= 22.22.2. Use npm, not Yarn 1, which mis-hoists `get-it` and breaks the Studio build; the security pins in `cms/package.json` also rely on npm `overrides`. Lockfiles are not committed, so installs resolve fresh from `package.json` ranges.
+All commands are run from within the relevant subdirectory; there is no root `package.json` or workspace. Requires Node >= 22.22.2. Use npm, not Yarn 1, which mis-hoists `get-it` and breaks the Studio build; the security pins in `cms/package.json` also rely on npm `overrides`. Commit `package-lock.json` changes: without them, Vercel's cached `node_modules` can break major upgrades.
 
 ### Website (`cd website`)
 
