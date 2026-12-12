@@ -53,17 +53,17 @@ const HamburgerMenu = ({ onClose, global }: HamburgerMenuProps) => {
           </div>
         </div>
         <nav
-          className="container flex flex-col items-center gap-8 py-10"
+          className="container flex flex-col items-center gap-8 py-8"
           aria-label="Mobile"
         >
-          <ul className="flex flex-col items-center gap-4 text-2xl">
+          <ul className="w-full space-y-2 text-center text-2xl">
             {navLinks.map(({ href, label }) => (
               <li key={href}>
                 <Link
                   href={href}
                   onClick={onClose}
                   aria-current={pathname === href ? "page" : undefined}
-                  className="flex h-12 items-center transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+                  className="flex h-14 items-center justify-center transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
                 >
                   {label}
                 </Link>
@@ -74,6 +74,7 @@ const HamburgerMenu = ({ onClose, global }: HamburgerMenuProps) => {
             text="Subscribe"
             href={global?.subscribeLink}
             disabled={!global}
+            className="h-12 w-full"
           />
           <SocialLinks global={global} />
         </nav>
