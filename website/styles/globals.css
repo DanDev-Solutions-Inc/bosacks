@@ -47,6 +47,20 @@ html {
   overflow: hidden !important;
 }
 
+.article ul,
+.article ol {
+  margin-bottom: 25px;
+  padding-left: 24px;
+}
+
+.article ul {
+  list-style: disc;
+}
+
+.article ol {
+  list-style: decimal;
+}
+
 .article p {
   margin-bottom: 25px;
 }
