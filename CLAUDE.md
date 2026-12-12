@@ -83,6 +83,10 @@ TypeScript path aliases configured in `tsconfig.json`:
 @client, @styles/*, @utils/*, @interfaces/*, @components/*, @layout/*, @pages/*, @context/*
 ```
 
+## Deployment
+
+Vercel deploys the website from `main`. An old Vercel project nobody can access is still connected to this repo, so `ignoreCommand` in `website/vercel.json` skips builds for every project ID except the current one. Update that ID if the site moves to another Vercel project. Sanity Studio is deployed separately with `npm run deploy` in `cms/`.
+
 ## Environment Variables
 
 The website requires a `.env.local` file:
