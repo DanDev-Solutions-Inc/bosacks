@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { PortableText } from "@portabletext/react";
 
 import { components } from "./components";
@@ -13,9 +13,9 @@ const Footer = () => {
 
   const [global, setGlobal] = useState<Global>();
 
-  useMemo(() => {
+  useEffect(() => {
     const init = async () => {
-      const global: Global = await client.fetch(getItemQuery("global"));
+      const global: Global = await client.fetch(...getItemQuery("global"));
       setGlobal(global);
     };
     init();

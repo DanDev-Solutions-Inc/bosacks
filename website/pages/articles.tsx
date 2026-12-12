@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { GetServerSideProps, NextPage } from "next";
-import { NextSeo } from "next-seo";
+import Seo from "@components/seo";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 import { client } from "@client";
@@ -28,25 +28,15 @@ const Articles: NextPage<ArticlesPageProps> = ({
   const [hasMore, setHasMore] = useState(articles.length !== totalArticles);
   const [pageCount, setPageCount] = useState(1);
   const [filteredArticles, setFilteredArticles] = useState<Article[]>(articles);
-  const [dataLength, setDataLength] = useState(articles.length);
   const [listingOrder, setListingOrder] = useState(publishedDateDesc);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [search, setSearch] = useState<string>("");
 
-  useMemo(() => {
-    if (!filteredArticles && !itemsPerPage) return;
-    setDataLength(
-      filteredArticles.length < itemsPerPage
-        ? itemsPerPage
-        : filteredArticles.length
-    );
-  }, [filteredArticles]);
-
-  useMemo(() => {
+  useEffect(() => {
     const init = async () => {
       if (!listingOrder) return;
       const articles: Article[] = await client.fetch(
-        getArticlesQuery(listingOrder, 0, itemsPerPage)
+        ...getArticlesQuery(listingOrder, 0, itemsPerPage)
       );
       setFilteredArticles(articles);
       setPageCount(1);
@@ -55,18 +45,24 @@ const Articles: NextPage<ArticlesPageProps> = ({
     init();
   }, [listingOrder, totalArticles]);
 
-  useMemo(() => {
+  useEffect(() => {
     const init = async () => {
       if (!categoryFilter) return;
 
       const articles: Article[] = await client.fetch(
-        getArticlesQuery(listingOrder, 0, itemsPerPage, search, categoryFilter)
+        ...getArticlesQuery(
+          listingOrder,
+          0,
+          itemsPerPage,
+          search,
+          categoryFilter
+        )
       );
       setFilteredArticles(articles);
       setPageCount(1);
 
       const filteredCount = await client.fetch(
-        getCountQuery("article", search, categoryFilter)
+        ...getCountQuery("article", search, categoryFilter)
       );
 
       setHasMore(articles.length !== filteredCount);
@@ -82,7 +78,7 @@ const Articles: NextPage<ArticlesPageProps> = ({
     const start = itemsPerPage * pageCount;
     const end = start + itemsPerPage;
     const newArticleItems: Article[] = await client.fetch(
-      getArticlesQuery(listingOrder, start, end, search, categoryFilter)
+      ...getArticlesQuery(listingOrder, start, end, search, categoryFilter)
     );
 
     if (newArticleItems.length > 0) {
@@ -103,20 +99,20 @@ const Articles: NextPage<ArticlesPageProps> = ({
     }
 
     const articles: Article[] = await client.fetch(
-      getArticlesQuery(listingOrder, 0, itemsPerPage, search)
+      ...getArticlesQuery(listingOrder, 0, itemsPerPage, search)
     );
 
     setFilteredArticles(articles);
     setPageCount(1);
     setHasMore(
-      articles.length !== (await client.fetch(getCountQuery("article", search)))
+      articles.length !==
+        (await client.fetch(...getCountQuery("article", search)))
     );
   };
 
   const onClear = async () => {
     setFilteredArticles(articles);
     setHasMore(articles.length !== totalArticles);
-    setDataLength(articles.length);
     setPageCount(1);
     setListingOrder(publishedDateDesc);
     setCategoryFilter("");
@@ -125,7 +121,7 @@ const Articles: NextPage<ArticlesPageProps> = ({
 
   return (
     <>
-      <NextSeo
+      <Seo
         title={`Articles | BoSacks`}
         description="A veteran of the printing/publishing industry, BoSacks has always been an innovator who regularly electrifies the media."
       />
@@ -142,7 +138,7 @@ const Articles: NextPage<ArticlesPageProps> = ({
         onClear={onClear}
       />
       <InfiniteScroll
-        dataLength={dataLength}
+        dataLength={Math.max(filteredArticles.length, itemsPerPage)}
         next={() => onFetchMoreData()}
         hasMore={hasMore}
         scrollThreshold={0.25}
@@ -160,10 +156,12 @@ const Articles: NextPage<ArticlesPageProps> = ({
 };
 
 export const getServerSideProps: GetServerSideProps = async (_context) => {
-  const categories: Category[] = await client.fetch(getItemsQuery("category"));
-  const totalArticles = await client.fetch(getCountQuery("article"));
+  const categories: Category[] = await client.fetch(
+    ...getItemsQuery("category")
+  );
+  const totalArticles = await client.fetch(...getCountQuery("article"));
   const articles: Article[] = await client.fetch(
-    getArticlesQuery(publishedDateDesc, 0, itemsPerPage)
+    ...getArticlesQuery(publishedDateDesc, 0, itemsPerPage)
   );
 
   return {

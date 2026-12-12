@@ -2,9 +2,11 @@
 
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
   images: {
-    domains: ["cdn.sanity.io", "bosacks.vercel.app"],
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn.sanity.io" },
+      { protocol: "https", hostname: "bosacks.vercel.app" },
+    ],
   },
   env: {
     SANITY_PROJECT_ID: process.env.SANITY_PROJECT_ID,

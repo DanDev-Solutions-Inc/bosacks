@@ -1,5 +1,5 @@
 import { createClient } from "@sanity/client";
-import { htmlToBlocks } from "@sanity/block-tools";
+import { htmlToBlocks } from "@portabletext/block-tools";
 
 import { convert } from "html-to-text";
 import { Article } from "./interfaces/Article";
@@ -11,11 +11,15 @@ import { Schema } from "@sanity/schema";
 
 const { JSDOM } = require("jsdom");
 
+const token = process.env.SANITY_WRITE_TOKEN;
+if (!token) {
+  throw new Error("SANITY_WRITE_TOKEN is required to run the migration");
+}
+
 const client = createClient({
   projectId: "fcyjcwi3",
   dataset: "production",
-  token:
-    "skM5D2PzOZBh5tKmFQH6YN2m1uBz6MkBxd38wzgxA4tRdicwwJODmzmi7kY8OHarzcM8SVUGmJCivYYx54YjYCgChIBlXZ2J3Kkhqx0i2zqErAcTEyxk28fnOhExYwwbSdTUSbmRgzdCm1nz1yFahrBWGdRTmdnwnk4edpfpOOa6dQffkg6P", // we need this to get write access
+  token, // write access is required
   useCdn: false,
   apiVersion: "2022-01-12",
 });

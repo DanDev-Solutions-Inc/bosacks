@@ -1,13 +1,11 @@
 import { ReactNode } from "react";
-import dynamic from "next/dynamic";
 import { NextComponentType } from "next";
 import { AppContext, AppInitialProps, AppLayoutProps } from "next/app";
 
+import Page from "@layout/page";
 import HamburgerMenuContextProvider from "../context/hamburger-menu-context";
 
 import "@styles/globals.css";
-
-const Page = dynamic(() => import("@layout/page"));
 
 const MyApp: NextComponentType<AppContext, AppInitialProps, AppLayoutProps> = ({
   Component,

@@ -8,15 +8,14 @@ import { client } from "@client";
 import { getArticleQuery } from "@utils/groq-helper";
 import { urlFor } from "@utils/image-helper";
 import { components } from "@components/components";
-import { NextSeo } from "next-seo";
+import Seo from "@components/seo";
 
 const CategoryPill = dynamic(() => import("@components/category-pill"));
 
 const Article = ({ article, fullUrl }: any) => {
   return (
     <>
-      {/* <NextSeo title={article.title} description={article.excerpt} /> */}
-      <NextSeo
+      <Seo
         title={article.title}
         description={article.excerpt}
         openGraph={{
@@ -90,7 +89,7 @@ const Article = ({ article, fullUrl }: any) => {
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
   const { slug } = context.query;
-  const article = await client.fetch(getArticleQuery(slug as string));
+  const article = await client.fetch(...getArticleQuery(slug as string));
 
   const protocol = context.req.headers["x-forwarded-proto"] || "http"; // Use 'https' in production
   const host = context.req.headers.host;

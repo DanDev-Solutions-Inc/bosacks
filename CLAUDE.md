@@ -6,13 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This monorepo contains three packages:
 
-- **`website/`** — Next.js 13 frontend (main application)
+- **`website/`** — Next.js 16 frontend using the Pages Router, React 19 (main application)
 - **`cms/`** — Sanity Studio (headless CMS content management)
-- **`migration/`** — Data migration scripts
+- **`migration/`** — One-off import of legacy Agility CMS articles into Sanity
 
 ## Development Commands
 
-All commands are run from within the relevant subdirectory.
+All commands are run from within the relevant subdirectory; there is no root `package.json` or workspace. Requires Node >= 22.22.2. Use npm, not Yarn 1, which mis-hoists `get-it` and breaks the Studio build; the security pins in `cms/package.json` also rely on npm `overrides`. Lockfiles are not committed, so installs resolve fresh from `package.json` ranges.
 
 ### Website (`cd website`)
 
@@ -37,17 +37,26 @@ npm run deploy   # Deploy studio to Sanity's hosted URL
 npm run start    # Run migration script
 ```
 
+**`npm run start` overwrites live content**: it writes directly to the `production` dataset with `createOrReplace`, keyed on `<legacy id>-agility-import`, so re-running it discards Studio edits to imported articles. It requires a `SANITY_WRITE_TOKEN` environment variable; `npm run build` type-checks without touching data.
+
 ## Architecture
 
 ### Data Flow
 
-Content is authored in Sanity Studio (cms/) and fetched by the Next.js frontend via the Sanity client using GROQ queries. All data fetching happens server-side via `getServerSideProps` — there are no client-side API calls and no Next.js API routes.
+Content is authored in Sanity Studio (cms/) and fetched by the Next.js frontend via the Sanity client using GROQ queries. There are no Next.js API routes.
+
+- Initial page data is fetched in each page's `getServerSideProps`.
+- `/articles` also queries Sanity **directly from the browser** for search, sorting, category filtering, and infinite scroll, and the navbar and footer each fetch the `global` document client-side. This is why `next.config.js` inlines `SANITY_PROJECT_ID` and `SANITY_DATASET` through `env`. `client.tsx` ships to the browser, so never add a token to it.
+- Helpers in `groq-helper.ts` return a `[query, params]` tuple; call them as `client.fetch(...getArticleQuery(slug))`. Pass user input as `$params`, never by interpolating it into the query.
+
+The documented website env and the Studio both point at the `production` dataset. Project ID and dataset are hardcoded in `cms/sanity.config.ts` and `cms/sanity.cli.ts`.
 
 ### Key Files
 
 - **`website/client.tsx`** — Sanity client initialization (uses `SANITY_PROJECT_ID` and `SANITY_DATASET` env vars)
 - **`website/utils/groq-helper.ts`** — All GROQ queries for fetching articles, categories, etc.
 - **`website/utils/image-helper.ts`** — Sanity image URL builder
+- **`website/components/components.tsx`** — Portable Text renderers shared by every rich text field; new custom block or annotation types in `cms/schemas/block-content.ts` need a renderer here
 - **`cms/schemas/`** — Sanity content schemas (Article, Category, Author, PublishingLink, Global)
 
 ### Routing
@@ -57,6 +66,8 @@ Next.js file-based routing:
 - `/articles` → article listing with infinite scroll, search, and category filtering
 - `/[category]/[slug]` → dynamic article detail page
 - `/advertise`, `/biography`, `/publishing-links` → static pages
+
+`_app.tsx` wraps every page in `layout/page.tsx` (navbar and footer) unless the page defines `getLayout`.
 
 ### Path Aliases (website)
 
@@ -75,17 +86,20 @@ SANITY_DATASET=production
 
 ## Sanity Content Models
 
-- **Article** — title, slug, publishedDate, body (Portable Text), image, category ref, author ref
+- **Article** — title, slug, publishedDate, body (Portable Text), image, excerpt, category ref (required), author ref
 - **Category** — title, slug
 - **Author** — title
 - **PublishingLink** — external platform links
-- **Global** — site-wide config
+- **Global** — singleton by convention (fetched as `[0]`): avatar, bio, social links, subscribe link, and rich text for the advertise, publishing links, and footer sections
+
+Website types in `website/interfaces/sanity/` are handwritten, not generated. When a schema changes, update the matching interface and the projections in `groq-helper.ts`. Articles are filtered by category **title**, not slug or ID.
 
 ## Styling
 
 Tailwind CSS with a custom theme:
 - Primary color: `#5C0E06`
 - Container max-width: `1000px`
+- `tailwind.config.js` only scans `pages/` and `components/`; classes used only in `layout/` are not generated
 - Custom styles in `website/styles/globals.css`
 
 ## No Testing Framework

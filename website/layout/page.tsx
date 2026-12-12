@@ -1,9 +1,6 @@
-import dynamic from "next/dynamic";
-
+import Footer from "@components/footer";
+import Navbar from "@components/navbar";
 import { LayoutProps } from "@interfaces/LayoutProps";
-
-const Navbar = dynamic(() => import("@components/navbar"));
-const Footer = dynamic(() => import("@components/footer"));
 
 const Page = ({ children }: LayoutProps) => {
   return (

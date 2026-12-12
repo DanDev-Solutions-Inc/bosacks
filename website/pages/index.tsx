@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import { GetServerSideProps, NextPage } from "next";
-import { NextSeo } from "next-seo";
+import Seo from "@components/seo";
 
 import { HomePageProps } from "@interfaces/HomePageProps";
 import { client } from "@client";
@@ -14,7 +14,7 @@ const FeaturedArticle = dynamic(() => import("@components/featured-article"));
 const Home: NextPage<HomePageProps> = ({ articles }: HomePageProps) => {
   return (
     <>
-      <NextSeo
+      <Seo
         title={`Home | BoSacks`}
         description="A veteran of the printing/publishing industry, BoSacks has always been an innovator who regularly electrifies the media."
       />
@@ -33,7 +33,7 @@ const Home: NextPage<HomePageProps> = ({ articles }: HomePageProps) => {
 
 export const getServerSideProps: GetServerSideProps = async (_context) => {
   const articles: Article[] = await client.fetch(
-    getArticlesQuery(publishedDateDesc, 0, 12)
+    ...getArticlesQuery(publishedDateDesc, 0, 12)
   );
 
   return {

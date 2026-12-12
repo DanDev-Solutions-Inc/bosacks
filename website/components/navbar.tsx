@@ -18,7 +18,7 @@ const Navbar = () => {
 
   useEffect(() => {
     const init = async () => {
-      const global: Global = await client.fetch(getItemQuery("global"));
+      const global: Global = await client.fetch(...getItemQuery("global"));
       setGlobal(global);
     };
     init();

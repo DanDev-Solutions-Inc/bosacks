@@ -8,7 +8,7 @@ import { client } from "@client";
 import { BiographyPageProps } from "@interfaces/BiographyPageProps";
 import { getItemQuery } from "@utils/groq-helper";
 import { LinkedIn, Twitter } from "@components/icons";
-import { NextSeo } from "next-seo";
+import Seo from "@components/seo";
 import { PortableText } from "@portabletext/react";
 import { components } from "@components/components";
 import useTimeout from "../hooks/useTimeout";
@@ -26,7 +26,7 @@ const Biography = ({ configuration }: BiographyPageProps) => {
 
   return (
     <>
-      <NextSeo
+      <Seo
         title={`Biography | BoSacks`}
         description="A veteran of the printing/publishing industry, BoSacks has always been an innovator who regularly electrifies the media."
       />
@@ -70,7 +70,7 @@ const Biography = ({ configuration }: BiographyPageProps) => {
 export default Biography;
 
 export const getServerSideProps: GetServerSideProps = async (_context) => {
-  const configuration: Global = await client.fetch(getItemQuery("global"));
+  const configuration: Global = await client.fetch(...getItemQuery("global"));
   return {
     props: { configuration },
   };
