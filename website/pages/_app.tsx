@@ -1,6 +1,8 @@
 import { ReactNode } from "react";
 import { NextComponentType } from "next";
 import { AppContext, AppInitialProps, AppLayoutProps } from "next/app";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import Page from "@layout/page";
 import HamburgerMenuContextProvider from "../context/hamburger-menu-context";
@@ -16,6 +18,8 @@ const MyApp: NextComponentType<AppContext, AppInitialProps, AppLayoutProps> = ({
   return (
     <HamburgerMenuContextProvider>
       {getLayout(<Component {...pageProps} />)}
+      <Analytics />
+      <SpeedInsights />
     </HamburgerMenuContextProvider>
   );
 };
