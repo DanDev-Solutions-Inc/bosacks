@@ -1,6 +1,9 @@
 export interface ButtonProps {
-  isSubmit?: boolean;
   text: string;
-  onClick?: Function;
+  href?: string;
+  isSubmit?: boolean;
+  onClick?: () => void;
   disabled?: boolean;
+  variant?: "primary" | "secondary";
+  className?: string;
 }

@@ -8,3 +8,7 @@ export const snipDescription = (description: string) => {
   }
   return `${description.slice(0, snipLength).trimEnd()}...`;
 };
+
+// Category titles in Sanity can carry a trailing colon ("BoSacks Speaks Out: ").
+export const formatCategory = (category: string) =>
+  (category ?? "").replace(/:?\s*$/, "");

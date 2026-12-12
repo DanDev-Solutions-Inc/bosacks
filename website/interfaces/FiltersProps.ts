@@ -1,13 +1,11 @@
+import { ArticleFilters } from "../hooks/useArticles";
 import { Category } from "./sanity/Category";
 
 export interface FiltersProps {
-  search: string;
-  onSearch: Function;
-  setSearch: Function;
-  listingOrder: string;
-  setListingOrder: Function;
-  categoryFilter: string;
-  setCategoryFilter: Function;
+  filters: ArticleFilters;
   categories: Category[];
-  onClear: Function;
+  isLoading: boolean;
+  canClear: boolean;
+  onChange: (changes: Partial<ArticleFilters>) => void;
+  onClear: () => void;
 }

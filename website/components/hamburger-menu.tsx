@@ -1,121 +1,81 @@
 import React, { useContext, useEffect } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import Image from "next/image";
-
-import { Twitter, LinkedIn, CloseMenuIcon } from "./icons";
-
-import { HamburgerMenuContext } from "../context/hamburger-menu-context";
-import { HamburgerMenuProps } from "@interfaces/HamburgerMenuProps";
-import useWindowSize from "../hooks/useWindowSize";
 import { useRouter } from "next/router";
 import { slide as SlideMenu } from "react-burger-menu";
 
-const Button = dynamic(() => import("@components/button"));
+import { HamburgerMenuContext } from "../context/hamburger-menu-context";
+import { HamburgerMenuProps } from "@interfaces/HamburgerMenuProps";
+import { navLinks } from "@utils/constants";
+import useWindowSize from "../hooks/useWindowSize";
+import Button from "./button";
+import { CloseMenuIcon } from "./icons";
+import LogoLink from "./logo-link";
+import SocialLinks from "./social-links";
+
 const Menu = SlideMenu as unknown as React.ComponentType<any>;
 
+// Tailwind's `md` breakpoint, where the navbar shows its own links.
+const desktopWidth = 768;
+
 const HamburgerMenu = ({ onClose, global }: HamburgerMenuProps) => {
-  const { isOpen, toggle } = useContext(HamburgerMenuContext);
+  const { isOpen } = useContext(HamburgerMenuContext);
   const { windowSize } = useWindowSize();
-  const router = useRouter();
+  const { pathname } = useRouter();
 
   useEffect(() => {
-    if (windowSize.width >= 640) {
+    if (windowSize.width >= desktopWidth) {
       onClose();
     }
   }, [windowSize.width, onClose]);
-
-  const onNavigate = (url: string) => {
-    toggle?.();
-    router.push(url);
-  };
 
   return (
     <Menu
       isOpen={isOpen}
       right
-      id={"HamburgerMenu"}
-      pageWrapId={"page-wrap"}
-      outerContainerId={"outer-container"}
-      onClose={() => onClose()}
-      width={"100%"}
+      id="HamburgerMenu"
+      pageWrapId="page-wrap"
+      outerContainerId="outer-container"
+      onClose={onClose}
+      width="100%"
     >
-      <div className="container py-4">
-        <div className="flex justify-between items-center">
-          <Link href="/">
-            <Image
-              src="/assets/logo.png"
-              alt={"Logo"}
-              width={120}
-              height={120}
-            />
-          </Link>
-          <button
-            className="block sm:hidden"
-            onClick={() => {
-              if (toggle) {
-                toggle();
-              }
-            }}
-          >
-            <CloseMenuIcon />
-          </button>
+      <div inert={!isOpen}>
+        <div className="border-b border-neutral-200">
+          <div className="container flex h-20 items-center justify-between">
+            <LogoLink onClick={onClose} />
+            <button
+              type="button"
+              className="-mr-2 flex h-10 w-10 items-center justify-center"
+              aria-label="Close menu"
+              onClick={onClose}
+            >
+              <CloseMenuIcon />
+            </button>
+          </div>
         </div>
-        <nav className="mt-12">
-          <ul className="flex flex-col space-y-6 items-center text-[30px]">
-            <li>
-              <div
-                onClick={() => onNavigate("/articles")}
-                className="hover:text-primary font-normal no-underline"
-              >
-                Articles
-              </div>
-            </li>
-            <li>
-              <div
-                onClick={() => onNavigate("/biography")}
-                className="hover:text-primary font-normal no-underline"
-              >
-                Biography
-              </div>
-            </li>
-            <li>
-              <div
-                onClick={() => onNavigate("/advertise")}
-                className="hover:text-primary font-normal no-underline"
-              >
-                Advertise
-              </div>
-            </li>
-            <li>
-              <div
-                onClick={() => onNavigate("/publishing-links")}
-                className="hover:text-primary font-normal no-underline"
-              >
-                Links
-              </div>
-            </li>
-            <li>
-              <Button
-                text="Subscribe"
-                onClick={() => {
-                  window.open(global.subscribeLink, "_blank");
-                }}
-              />
-            </li>
-            <li className="cursor-pointer flex space-x-4">
-              {global && global.twitter && (
-                <a href={global.twitter} target="_blank">
-                  <Twitter />
-                </a>
-              )}
-              {global && global.linkedIn && (
-                <a href={global.linkedIn} target="_blank">
-                  <LinkedIn />
-                </a>
-              )}
-            </li>
+        <nav
+          className="container flex flex-col items-center gap-8 py-10"
+          aria-label="Mobile"
+        >
+          <ul className="flex flex-col items-center gap-4 text-2xl">
+            {navLinks.map(({ href, label }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  onClick={onClose}
+                  aria-current={pathname === href ? "page" : undefined}
+                  className="flex h-12 items-center transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
           </ul>
+          <Button
+            text="Subscribe"
+            href={global?.subscribeLink}
+            disabled={!global}
+          />
+          <SocialLinks global={global} />
         </nav>
       </div>
     </Menu>

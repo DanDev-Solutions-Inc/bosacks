@@ -105,4 +105,53 @@ const CloseMenuIcon = () => {
     </svg>
   );
 };
-export { Twitter, LinkedIn, Arrow, Mail, HamburgerMenuIcon, CloseMenuIcon };
+
+const SearchIcon = () => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </svg>
+  );
+};
+
+const Spinner = () => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      className="animate-spin text-primary"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" className="opacity-25" />
+      <path d="M21 12a9 9 0 0 0-9-9" />
+    </svg>
+  );
+};
+
+export {
+  SearchIcon,
+  Spinner,
+  Twitter,
+  LinkedIn,
+  Arrow,
+  Mail,
+  HamburgerMenuIcon,
+  CloseMenuIcon,
+};

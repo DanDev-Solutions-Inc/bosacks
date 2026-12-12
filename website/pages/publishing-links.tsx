@@ -1,5 +1,5 @@
 import { GetServerSideProps } from "next";
-import { NextSeo } from "next-seo";
+import Seo from "@components/seo";
 
 import { client } from "@client";
 import { getItemQuery, getItemsQuery } from "@utils/groq-helper";
@@ -8,17 +8,18 @@ import { components } from "@components/components";
 import { PublishingLink } from "@interfaces/sanity/PublishingLink";
 import { PublishingLinksPageProps } from "@interfaces/PublishingLinksPageProps";
 
-const PublishingLink = ({
+const PublishingLinks = ({
   configuration,
   publishingLinks,
 }: PublishingLinksPageProps) => {
   return (
     <>
-      <NextSeo
+      <Seo
         title={`Publishing Links | BoSacks`}
-        description="A veteran of the printing/publishing industry, BoSacks has always been an innovator who regularly electrifies the media."
+        description="Publishing industry links and resources recommended by BoSacks."
+        path="/publishing-links"
       />
-      <section className="container flex justify-center text-center align-center mt-20 publishing min-h-[500px]">
+      <section className="container flex justify-center text-center publishing">
         <div>
           <div className="mb-5">
             <PortableText
@@ -46,12 +47,12 @@ const PublishingLink = ({
   );
 };
 
-export default PublishingLink;
+export default PublishingLinks;
 
 export const getServerSideProps: GetServerSideProps = async (_context) => {
-  const configuration: Global = await client.fetch(getItemQuery("global"));
+  const configuration: Global = await client.fetch(...getItemQuery("global"));
   const publishingLinks: PublishingLink[] = await client.fetch(
-    getItemsQuery("publishingLink")
+    ...getItemsQuery("publishingLink")
   );
   return {
     props: { configuration, publishingLinks },

@@ -1,5 +1,5 @@
 import { GetServerSideProps } from "next";
-import { NextSeo } from "next-seo";
+import Seo from "@components/seo";
 
 import { client } from "@client";
 import { getItemQuery } from "@utils/groq-helper";
@@ -10,11 +10,12 @@ import { AdvertisePageProps } from "@interfaces/AdvertisePageProps";
 const Advertise = ({ configuration }: AdvertisePageProps) => {
   return (
     <>
-      <NextSeo
+      <Seo
         title={`Advertise | BoSacks`}
-        description="A veteran of the printing/publishing industry, BoSacks has always been an innovator who regularly electrifies the media."
+        description="Advertise with BoSacks and reach publishing executives, editors and media professionals through the Heard on the Web newsletter."
+        path="/advertise"
       />
-      <section className="container mt-20 advertise min-h-[80vh]">
+      <section className="container advertise">
         <div>
           <PortableText
             value={configuration.advertiseDescription}
@@ -29,7 +30,7 @@ const Advertise = ({ configuration }: AdvertisePageProps) => {
 export default Advertise;
 
 export const getServerSideProps: GetServerSideProps = async (_context) => {
-  const configuration: Global = await client.fetch(getItemQuery("global"));
+  const configuration: Global = await client.fetch(...getItemQuery("global"));
   return {
     props: { configuration },
   };

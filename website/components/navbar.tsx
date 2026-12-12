@@ -1,110 +1,64 @@
-import Image from "next/image";
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { useContext, useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import { useCallback, useContext } from "react";
 
 import { HamburgerMenuContext } from "../context/hamburger-menu-context";
-import { Twitter, LinkedIn, HamburgerMenuIcon } from "./icons";
-import { client } from "@client";
-import { getItemQuery } from "@utils/groq-helper";
-import { Global } from "@interfaces/sanity/Global";
-
-const SubscribeButton = dynamic(() => import("@components/subscribe-button"));
-const HamburgerMenu = dynamic(() => import("./hamburger-menu"));
+import Button from "./button";
+import HamburgerMenu from "./hamburger-menu";
+import { HamburgerMenuIcon } from "./icons";
+import LogoLink from "./logo-link";
+import SocialLinks from "./social-links";
+import { navLinks } from "@utils/constants";
+import useGlobal from "../hooks/useGlobal";
 
 const Navbar = () => {
-  const { setIsOpen, toggle } = useContext(HamburgerMenuContext);
-  const [global, setGlobal] = useState<Global>();
+  const { isOpen, setIsOpen, toggle } = useContext(HamburgerMenuContext);
+  const global = useGlobal();
+  const { pathname } = useRouter();
 
-  useEffect(() => {
-    const init = async () => {
-      const global: Global = await client.fetch(getItemQuery("global"));
-      setGlobal(global);
-    };
-    init();
-  }, []);
+  const onClose = useCallback(() => setIsOpen?.(false), [setIsOpen]);
 
   return (
     <>
-      <header className="container py-4">
-        <div className="flex justify-between items-center">
-          <Link
-            href="/"
-            className="relative w-[220px] h-[100px] md:w-[280px] md:h-[120px]"
-          >
-            <Image
-              src="/assets/logo.png"
-              alt={"Logo"}
-              fill
-              className="object-fit"
-              sizes="100%"
-            />
-          </Link>
-          <nav className="hidden sm:block">
-            <ul className="flex space-x-4 items-center text-[12px] md:text-[14px]">
-              <li>
-                <Link
-                  href="/articles"
-                  className="hover:text-primary font-normal no-underline"
-                >
-                  Articles
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/biography"
-                  className="hover:text-primary font-normal no-underline"
-                >
-                  Biography
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/advertise"
-                  className="hover:text-primary font-normal no-underline"
-                >
-                  Advertise
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/publishing-links"
-                  className="hover:text-primary font-normal no-underline"
-                >
-                  Links
-                </Link>
-              </li>
-              <li className="cursor-pointer">
-                {global && global.twitter && (
-                  <a href={global.twitter} target="_blank">
-                    <Twitter size="lg" />
-                  </a>
-                )}
-              </li>
-              <li className="cursor-pointer">
-                {global && global.linkedIn && (
-                  <a href={global.linkedIn} target="_blank">
-                    <LinkedIn size="lg" />
-                  </a>
-                )}
-              </li>
-              <li>
-                <SubscribeButton
-                  text="Subscribe"
-                  onClick={() => window.open(global?.subscribeLink, "_blank")}
-                />
-              </li>
+      <header className="border-b border-neutral-200">
+        <div className="container flex h-20 items-center justify-between md:h-24">
+          <LogoLink />
+          <nav className="hidden items-center gap-6 md:flex" aria-label="Main">
+            <ul className="flex items-center gap-6 text-sm">
+              {navLinks.map(({ href, label }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={pathname === href ? "page" : undefined}
+                    className="flex h-10 items-center transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
+            {/* Fixed width so the nav doesn't shift once the links load. */}
+            <div className="w-20">
+              <SocialLinks global={global} />
+            </div>
+            <Button
+              text="Subscribe"
+              href={global?.subscribeLink}
+              disabled={!global}
+            />
           </nav>
-          <button className="block sm:hidden" onClick={() => toggle?.()}>
+          <button
+            type="button"
+            className="-mr-2 flex h-10 w-10 items-center justify-center md:hidden"
+            aria-label="Open menu"
+            aria-expanded={!!isOpen}
+            onClick={() => toggle?.()}
+          >
             <HamburgerMenuIcon />
           </button>
         </div>
       </header>
-      <HamburgerMenu
-        global={global as Global}
-        onClose={() => setIsOpen?.(false)}
-      />
+      <HamburgerMenu global={global} onClose={onClose} />
     </>
   );
 };
