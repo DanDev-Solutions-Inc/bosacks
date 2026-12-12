@@ -5,7 +5,11 @@ import { dateHelper } from "@utils/date-helper";
 
 import { client } from "@client";
 import { getArticleQuery } from "@utils/groq-helper";
-import { getCroppedDimensions, urlFor } from "@utils/image-helper";
+import {
+  getCroppedDimensions,
+  getImageLoader,
+  urlFor,
+} from "@utils/image-helper";
 import { components } from "@components/components";
 import Seo from "@components/seo";
 import {
@@ -60,6 +64,7 @@ const Article = ({ article }: any) => {
           {article.image?.asset && (
             <Image
               src={urlFor(article.image).url()}
+              loader={getImageLoader(article.image)}
               alt={article.title}
               {...getCroppedDimensions(article.image)}
               sizes="(min-width: 800px) 752px, 100vw"

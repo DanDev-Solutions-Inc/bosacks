@@ -55,7 +55,7 @@ The documented website env and the Studio both point at the `production` dataset
 
 - **`website/client.tsx`** — Sanity client initialization (uses `SANITY_PROJECT_ID` and `SANITY_DATASET` env vars)
 - **`website/utils/groq-helper.ts`** — All GROQ queries for fetching articles, categories, etc.
-- **`website/utils/image-helper.ts`** — Sanity image URL builder
+- **`website/utils/image-helper.ts`** — Sanity image URL builder and `next/image` loaders; article images are resized and cropped by Sanity's CDN, not Vercel (hotspot if set, otherwise from the top, never enlarged)
 - **`website/components/components.tsx`** — Portable Text renderers shared by every rich text field; new custom block or annotation types in `cms/schemas/block-content.ts` need a renderer here
 - **`cms/schemas/`** — Sanity content schemas (Article, Category, Author, PublishingLink, Global)
 

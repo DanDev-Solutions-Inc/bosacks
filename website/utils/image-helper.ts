@@ -1,5 +1,6 @@
 import { createImageUrlBuilder } from "@sanity/image-url";
 
+import type { ImageLoader } from "next/image";
 import { getImageDimensions } from "@sanity/asset-utils";
 
 import { Image } from "@interfaces/sanity/Image";
@@ -23,20 +24,38 @@ export const getCroppedDimensions = (source: any) => {
   };
 };
 
-// Where to anchor the image when its frame crops it: the hotspot set in Sanity,
-// or near the top of images taller than the frame so heads aren't cut off.
-const frameRatio = 4 / 3;
+const imageQuality = 80;
 
-export const getFocalPoint = (source: any) => {
-  const { hotspot, crop } = source;
-  if (hotspot) {
-    const { top = 0, bottom = 0, left = 0, right = 0 } = crop ?? {};
-    const toPercent = (value: number) =>
-      `${Math.round(Math.min(Math.max(value, 0), 1) * 100)}%`;
-    const x = toPercent((hotspot.x - left) / (1 - left - right));
-    const y = toPercent((hotspot.y - top) / (1 - top - bottom));
-    if (x !== "50%" || y !== "50%") return `${x} ${y}`;
-  }
-  const { width, height } = getCroppedDimensions(source);
-  return width / height < frameRatio ? "50% 15%" : "50% 50%";
+// next/image loaders that let Sanity's CDN resize, crop and compress in one
+// step. Requested sizes are capped so Sanity never enlarges an image.
+
+export const getImageLoader = (source: any): ImageLoader => {
+  const original = getCroppedDimensions(source);
+  return ({ width }) =>
+    urlFor(source)
+      .width(Math.min(width, original.width))
+      .quality(imageQuality)
+      .auto("format")
+      .url();
+};
+
+export const getCroppedImageLoader = (
+  source: any,
+  ratio: number
+): ImageLoader => {
+  const original = getCroppedDimensions(source);
+  const maxWidth = Math.min(original.width, original.height * ratio);
+
+  return ({ width }) => {
+    const croppedWidth = Math.floor(Math.min(width, maxWidth));
+    const image = urlFor(source)
+      .width(croppedWidth)
+      .height(Math.round(croppedWidth / ratio))
+      .fit("crop")
+      .quality(imageQuality)
+      .auto("format");
+    // Use the hotspot set in Sanity. Without one, keep the top of the image,
+    // where faces and headlines usually are.
+    return (source.hotspot ? image : image.crop("top")).url();
+  };
 };
