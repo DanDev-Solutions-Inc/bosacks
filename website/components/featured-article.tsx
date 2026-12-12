@@ -56,9 +56,9 @@ const FeaturedArticle = ({ article }: FeaturedArticleProps) => {
           href={`/${article.categorySlug.current}/${article.slug.current}`}
           className="no-underline hover:text-primary transition-all"
         >
-          <h1 className="text-[22px] md:text-[28px] leading-[100%] font-bold">
+          <h2 className="text-[22px] md:text-[28px] leading-[100%] font-bold">
             {article.title}
-          </h1>
+          </h2>
         </Link>
         <p className="text-[14px] text-grey">
           {snipDescription(article.excerpt)}

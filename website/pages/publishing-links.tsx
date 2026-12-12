@@ -16,7 +16,8 @@ const PublishingLinks = ({
     <>
       <Seo
         title={`Publishing Links | BoSacks`}
-        description="A veteran of the printing/publishing industry, BoSacks has always been an innovator who regularly electrifies the media."
+        description="Publishing industry links and resources recommended by BoSacks."
+        path="/publishing-links"
       />
       <section className="container flex justify-center text-center align-center mt-20 publishing min-h-[500px]">
         <div>

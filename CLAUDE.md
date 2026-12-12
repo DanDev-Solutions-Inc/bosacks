@@ -66,8 +66,15 @@ Next.js file-based routing:
 - `/articles` → article listing with infinite scroll, search, and category filtering
 - `/[category]/[slug]` → dynamic article detail page
 - `/advertise`, `/biography`, `/publishing-links` → static pages
+- `/sitemap.xml`, `/llms.txt` → generated from Sanity in `getServerSideProps` (`robots.txt` is a static file in `public/`)
 
 `_app.tsx` wraps every page in `layout/page.tsx` (navbar and footer) unless the page defines `getLayout`.
+
+Import the navbar, footer, and hamburger menu statically: loading them with `next/dynamic` causes hydration errors.
+
+### SEO
+
+Every page renders `components/seo.tsx`, which needs a unique `title`, `description`, and `path` (for the canonical URL). Structured data (JSON-LD), the canonical origin, and description fallbacks live in `utils/seo-helper.ts`. New static pages must also be added to `pages/sitemap.xml.tsx`.
 
 ### Path Aliases (website)
 

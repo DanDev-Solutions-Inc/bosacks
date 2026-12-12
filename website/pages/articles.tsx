@@ -123,8 +123,10 @@ const Articles: NextPage<ArticlesPageProps> = ({
     <>
       <Seo
         title={`Articles | BoSacks`}
-        description="A veteran of the printing/publishing industry, BoSacks has always been an innovator who regularly electrifies the media."
+        description="Browse and search the BoSacks archive of articles and commentary on magazines, newspapers, printing, advertising and digital media."
+        path="/articles"
       />
+      <h1 className="sr-only">BoSacks Articles</h1>
       <FeaturedArticle article={articles[0]} />
       <Filters
         search={search}

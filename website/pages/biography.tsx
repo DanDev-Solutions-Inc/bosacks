@@ -11,30 +11,27 @@ import { LinkedIn, Twitter } from "@components/icons";
 import Seo from "@components/seo";
 import { PortableText } from "@portabletext/react";
 import { components } from "@components/components";
-import useTimeout from "../hooks/useTimeout";
-import { useState } from "react";
+import { getBiographyJsonLd } from "@utils/seo-helper";
 
 const Button = dynamic(() => import("@components/button"));
 
 const Biography = ({ configuration }: BiographyPageProps) => {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-
-  useTimeout(() => setLoading(false), 0);
-
-  if (loading) return <div className="h-[100vh]" />;
 
   return (
     <>
       <Seo
         title={`Biography | BoSacks`}
-        description="A veteran of the printing/publishing industry, BoSacks has always been an innovator who regularly electrifies the media."
+        description="Who is BoSacks? Bob Sacks has worked in printing and publishing since 1972, from High Times to McCall’s and Time Inc., and is in the Publishing Hall of Fame."
+        path="/biography"
+        jsonLd={getBiographyJsonLd(urlFor(configuration.avatarImage).url())}
       />
+      <h1 className="sr-only">BoSacks Biography</h1>
       <section className="container mt-40">
         <div className="">
           <Image
             src={urlFor(configuration.avatarImage).url()}
-            alt={configuration.title}
+            alt="Bob “BoSacks” Sacks"
             width={180}
             height={180}
             priority
@@ -45,12 +42,12 @@ const Biography = ({ configuration }: BiographyPageProps) => {
           </div>
           <ul className="flex justify-center mt-10 space-x-4">
             <li>
-              <a href={configuration.twitter}>
+              <a href={configuration.twitter} aria-label="BoSacks on Twitter">
                 <Twitter size="lg" />
               </a>
             </li>
             <li>
-              <a href={configuration.linkedIn}>
+              <a href={configuration.linkedIn} aria-label="BoSacks on LinkedIn">
                 <LinkedIn size="lg" />
               </a>
             </li>

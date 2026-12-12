@@ -48,6 +48,8 @@ export const getArticleQuery = (slug: string): GroqQuery => [
     title,
     slug,
     publishedDate,
+    _updatedAt,
+    excerpt,
     body,
     image,
     "category": category->title,  
@@ -55,6 +57,15 @@ export const getArticleQuery = (slug: string): GroqQuery => [
     "categorySlug": category->slug,}
 `,
   { slug },
+];
+
+export const getSitemapQuery = (): GroqQuery => [
+  `*[_type == "article" && defined(slug.current) && defined(category->slug.current)]{
+  slug,
+  _updatedAt,
+  "categorySlug": category->slug,
+} | order(_updatedAt desc)`,
+  {},
 ];
 
 export const getItemQuery = (name: string): GroqQuery => [

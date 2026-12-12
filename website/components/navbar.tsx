@@ -1,16 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { useContext, useEffect, useState } from "react";
 
 import { HamburgerMenuContext } from "../context/hamburger-menu-context";
 import { Twitter, LinkedIn, HamburgerMenuIcon } from "./icons";
+import HamburgerMenu from "./hamburger-menu";
+import SubscribeButton from "./subscribe-button";
 import { client } from "@client";
 import { getItemQuery } from "@utils/groq-helper";
 import { Global } from "@interfaces/sanity/Global";
-
-const SubscribeButton = dynamic(() => import("@components/subscribe-button"));
-const HamburgerMenu = dynamic(() => import("./hamburger-menu"));
 
 const Navbar = () => {
   const { setIsOpen, toggle } = useContext(HamburgerMenuContext);
@@ -34,7 +32,7 @@ const Navbar = () => {
           >
             <Image
               src="/assets/logo.png"
-              alt={"Logo"}
+              alt="BoSacks home"
               fill
               className="object-fit"
               sizes="100%"
@@ -76,14 +74,22 @@ const Navbar = () => {
               </li>
               <li className="cursor-pointer">
                 {global && global.twitter && (
-                  <a href={global.twitter} target="_blank">
+                  <a
+                    href={global.twitter}
+                    target="_blank"
+                    aria-label="BoSacks on Twitter"
+                  >
                     <Twitter size="lg" />
                   </a>
                 )}
               </li>
               <li className="cursor-pointer">
                 {global && global.linkedIn && (
-                  <a href={global.linkedIn} target="_blank">
+                  <a
+                    href={global.linkedIn}
+                    target="_blank"
+                    aria-label="BoSacks on LinkedIn"
+                  >
                     <LinkedIn size="lg" />
                   </a>
                 )}

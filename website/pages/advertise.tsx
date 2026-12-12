@@ -12,7 +12,8 @@ const Advertise = ({ configuration }: AdvertisePageProps) => {
     <>
       <Seo
         title={`Advertise | BoSacks`}
-        description="A veteran of the printing/publishing industry, BoSacks has always been an innovator who regularly electrifies the media."
+        description="Advertise with BoSacks and reach publishing executives, editors and media professionals through the Heard on the Web newsletter."
+        path="/advertise"
       />
       <section className="container mt-20 advertise min-h-[80vh]">
         <div>

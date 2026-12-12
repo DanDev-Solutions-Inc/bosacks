@@ -9,38 +9,42 @@ import { getArticleQuery } from "@utils/groq-helper";
 import { urlFor } from "@utils/image-helper";
 import { components } from "@components/components";
 import Seo from "@components/seo";
+import {
+  getArticleDescription,
+  getArticleJsonLd,
+  getArticlePath,
+} from "@utils/seo-helper";
 
 const CategoryPill = dynamic(() => import("@components/category-pill"));
 
-const Article = ({ article, fullUrl }: any) => {
+const Article = ({ article }: any) => {
   return (
     <>
       <Seo
-        title={article.title}
-        description={article.excerpt}
+        title={`${article.title.trim()}${
+          article.title.includes("BoSacks") ? "" : " | BoSacks"
+        }`}
+        description={getArticleDescription(article)}
+        path={getArticlePath(article)}
+        jsonLd={getArticleJsonLd(article)}
         openGraph={{
-          title: article.title,
-          description: article.excerpt,
-          url: fullUrl,
           type: "article",
+          title: article.title.trim(),
           article: {
             publishedTime: article.publishedDate,
-            authors: [article.author],
-            tags: article.tags || [],
+            modifiedTime: article._updatedAt,
+            authors: article.author ? [article.author] : undefined,
           },
-          images: [
-            {
-              url: article.image
-                ? urlFor(article.image).width(1200).height(630).url()
-                : "https://www.bosacks.com/_next/image?url=%2Fassets%2Flogo.png&w=1200&q=75",
-              width: 1200,
-              height: 630,
-              alt: article.title,
-            },
-          ],
-        }}
-        twitter={{
-          cardType: "summary_large_image",
+          ...(article.image && {
+            images: [
+              {
+                url: urlFor(article.image).width(1200).height(630).url(),
+                width: 1200,
+                height: 630,
+                alt: article.title.trim(),
+              },
+            ],
+          }),
         }}
       />
       <article className="max-w-[800px] mx-auto px-[25px] my-10">
@@ -50,7 +54,9 @@ const Article = ({ article, fullUrl }: any) => {
         <div className="flex space-x-4 mb-4">
           <p className="text-[14px] text-primary">By {article.author}</p>
           <p className="text-[14px] text-primary">
-            {dateHelper(article.publishedDate)}
+            <time dateTime={article.publishedDate}>
+              {dateHelper(article.publishedDate)}
+            </time>
           </p>
         </div>
         <div>
@@ -91,17 +97,9 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   const { slug } = context.query;
   const article = await client.fetch(...getArticleQuery(slug as string));
 
-  const protocol = context.req.headers["x-forwarded-proto"] || "http"; // Use 'https' in production
-  const host = context.req.headers.host;
-  const fullUrl = `${protocol}://${host}${context.resolvedUrl}`;
-  console.log("Full URL:", fullUrl);
+  if (!article) return { notFound: true };
 
-  return {
-    props: {
-      article,
-      fullUrl,
-    },
-  };
+  return { props: { article } };
 };
 
 export default Article;

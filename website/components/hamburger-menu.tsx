@@ -45,7 +45,7 @@ const HamburgerMenu = ({ onClose, global }: HamburgerMenuProps) => {
           <Link href="/">
             <Image
               src="/assets/logo.png"
-              alt={"Logo"}
+              alt="BoSacks home"
               width={120}
               height={120}
             />
@@ -105,12 +105,20 @@ const HamburgerMenu = ({ onClose, global }: HamburgerMenuProps) => {
             </li>
             <li className="cursor-pointer flex space-x-4">
               {global && global.twitter && (
-                <a href={global.twitter} target="_blank">
+                <a
+                  href={global.twitter}
+                  target="_blank"
+                  aria-label="BoSacks on Twitter"
+                >
                   <Twitter />
                 </a>
               )}
               {global && global.linkedIn && (
-                <a href={global.linkedIn} target="_blank">
+                <a
+                  href={global.linkedIn}
+                  target="_blank"
+                  aria-label="BoSacks on LinkedIn"
+                >
                   <LinkedIn />
                 </a>
               )}

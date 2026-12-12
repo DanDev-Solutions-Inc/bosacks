@@ -7,6 +7,7 @@ import { client } from "@client";
 import { Article } from "@interfaces/sanity/Article";
 import ArticleItem from "@components/article-item";
 import { getArticlesQuery } from "@utils/groq-helper";
+import { getHomeJsonLd, siteDescription } from "@utils/seo-helper";
 import { publishedDateDesc } from "@utils/constants";
 
 const FeaturedArticle = dynamic(() => import("@components/featured-article"));
@@ -15,9 +16,14 @@ const Home: NextPage<HomePageProps> = ({ articles }: HomePageProps) => {
   return (
     <>
       <Seo
-        title={`Home | BoSacks`}
-        description="A veteran of the printing/publishing industry, BoSacks has always been an innovator who regularly electrifies the media."
+        title="BoSacks | Publishing and Media Industry Commentary"
+        description={siteDescription}
+        path="/"
+        jsonLd={getHomeJsonLd()}
       />
+      <h1 className="sr-only">
+        BoSacks: Publishing and Media Industry Commentary
+      </h1>
       <FeaturedArticle article={articles[0]} />
       <div className="container mt-10">
         <div className="grid md:grid-cols-2 gap-6">
