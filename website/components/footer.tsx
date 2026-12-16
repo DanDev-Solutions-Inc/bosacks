@@ -2,6 +2,7 @@ import { PortableText } from "@portabletext/react";
 
 import { components } from "./components";
 import useGlobal from "../hooks/useGlobal";
+import Image from "next/image";
 import Link from "next/link";
 
 const Footer = () => {
@@ -11,7 +12,7 @@ const Footer = () => {
   const global = useGlobal();
 
   return (
-    <div className="bg-primary text-white py-10 md:py-12">
+    <div className="bg-primary text-white pt-10 pb-6 md:pt-12">
       <div className="container grid md:grid-cols-2 gap-10">
         <div>
           <h3 className="font-bold mb-3">BoSacks Newsletter - Since 1993</h3>
@@ -72,13 +73,32 @@ const Footer = () => {
           </ul>
         </div>
       </div>
-      <p className="text-center text-xs mt-10 mb-0">
-        Copyright ©{" "}
-        <Link href="/" className="hover:underline">
-          BoSacks
-        </Link>{" "}
-        {year}
-      </p>
+      <div className="container mt-10">
+        <div className="flex flex-col items-center gap-4 border-t border-white/20 pt-6 text-xs md:flex-row md:justify-between">
+          <p className="mb-0">
+            Copyright ©{" "}
+            <Link href="/" className="hover:underline">
+              BoSacks
+            </Link>{" "}
+            {year}
+          </p>
+          <a
+            href="https://www.dandev.solutions"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-3 hover:underline"
+          >
+            Built by
+            <Image
+              src="/assets/dandev-logo-white.svg"
+              alt="DanDev Solutions"
+              width={120}
+              height={24}
+              unoptimized
+            />
+          </a>
+        </div>
+      </div>
     </div>
   );
 };
