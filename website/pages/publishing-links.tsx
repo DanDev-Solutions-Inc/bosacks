@@ -3,6 +3,7 @@ import Seo from "@components/seo";
 
 import { client } from "@client";
 import { getItemQuery, getItemsQuery } from "@utils/groq-helper";
+import { cachePage, getLayoutGlobal } from "@utils/server-helper";
 import { PortableText } from "@portabletext/react";
 import { components } from "@components/components";
 import { PublishingLink } from "@interfaces/sanity/PublishingLink";
@@ -49,12 +50,14 @@ const PublishingLinks = ({
 
 export default PublishingLinks;
 
-export const getServerSideProps: GetServerSideProps = async (_context) => {
-  const configuration: Global = await client.fetch(...getItemQuery("global"));
-  const publishingLinks: PublishingLink[] = await client.fetch(
-    ...getItemsQuery("publishingLink")
-  );
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  const [configuration, publishingLinks, global] = await Promise.all([
+    client.fetch<Global>(...getItemQuery("global")),
+    client.fetch<PublishingLink[]>(...getItemsQuery("publishingLink")),
+    getLayoutGlobal(),
+  ]);
+  cachePage(res);
   return {
-    props: { configuration, publishingLinks },
+    props: { configuration, publishingLinks, global },
   };
 };

@@ -49,6 +49,11 @@ const Footer = () => {
               </Link>
             </li>
             <li>
+              <Link href="/newsletter" className="text-sm hover:underline">
+                Newsletter
+              </Link>
+            </li>
+            <li>
               <Link href="/advertise" className="text-sm hover:underline">
                 Advertise
               </Link>

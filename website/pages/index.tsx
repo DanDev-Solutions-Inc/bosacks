@@ -10,6 +10,7 @@ import FeaturedArticle from "@components/featured-article";
 import ArticleItem from "@components/article-item";
 import { getArticlesQuery } from "@utils/groq-helper";
 import { getHomeJsonLd, siteDescription } from "@utils/seo-helper";
+import { cachePage, getLayoutGlobal } from "@utils/server-helper";
 import { publishedDateDesc } from "@utils/constants";
 
 const Home: NextPage<HomePageProps> = ({ articles }: HomePageProps) => {
@@ -39,13 +40,15 @@ const Home: NextPage<HomePageProps> = ({ articles }: HomePageProps) => {
   );
 };
 
-export const getServerSideProps: GetServerSideProps = async (_context) => {
-  const articles: Article[] = await client.fetch(
-    ...getArticlesQuery(publishedDateDesc, 0, 13)
-  );
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  const [articles, global] = await Promise.all([
+    client.fetch<Article[]>(...getArticlesQuery(publishedDateDesc, 0, 13)),
+    getLayoutGlobal(),
+  ]);
+  cachePage(res);
 
   return {
-    props: { articles },
+    props: { articles, global },
   };
 };
 

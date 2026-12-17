@@ -41,9 +41,11 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
 
 - [Biography](${absoluteUrl("/biography")}): Who BoSacks is, career history and awards
 - [All articles](${absoluteUrl("/articles")}): Searchable article archive
+- [Newsletter](${absoluteUrl("/newsletter")}): Heard on the Web, the free publishing industry newsletter
 - [Publishing links](${absoluteUrl("/publishing-links")}): Publishing industry resources
 - [Advertise](${absoluteUrl("/advertise")}): Advertising information
 - [Sitemap](${absoluteUrl("/sitemap.xml")}): Every article URL
+- [RSS feed](${absoluteUrl("/rss.xml")}): Latest 50 articles
 
 ## Recent articles
 
