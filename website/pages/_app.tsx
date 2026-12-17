@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import Page from "@layout/page";
+import { withoutSearch } from "@utils/analytics-helper";
 import { GlobalContext } from "../context/global-context";
 import HamburgerMenuContextProvider from "../context/hamburger-menu-context";
 
@@ -20,8 +21,8 @@ const MyApp: NextComponentType<AppContext, AppInitialProps, AppLayoutProps> = ({
     <GlobalContext.Provider value={pageProps.global}>
       <HamburgerMenuContextProvider>
         {getLayout(<Component {...pageProps} />)}
-        <Analytics />
-        <SpeedInsights />
+        <Analytics beforeSend={withoutSearch} />
+        <SpeedInsights beforeSend={withoutSearch} />
       </HamburgerMenuContextProvider>
     </GlobalContext.Provider>
   );

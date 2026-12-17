@@ -41,7 +41,7 @@ const Articles: NextPage<ArticlesPageProps> = ({
     updateFilters,
     clearFilters,
     loadMore,
-  } = useArticles(initialArticles, totalArticles);
+  } = useArticles(initialArticles, totalArticles, categories);
 
   const isLoading = status === "loading";
   const isEmpty = status === "idle" && articles.length === 0;
