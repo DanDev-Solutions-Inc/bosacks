@@ -19,7 +19,7 @@ const Biography = ({ configuration }: BiographyPageProps) => {
     <>
       <Seo
         title={`Biography | BoSacks`}
-        description="Who is BoSacks? Bob Sacks has worked in printing and publishing since 1972, from High Times to McCall’s and Time Inc., and is in the Publishing Hall of Fame."
+        description="Bob “BoSacks” Sacks has worked in publishing since 1972, from High Times to Time Inc., and is in the Publishing Hall of Fame."
         path="/biography"
         jsonLd={getBiographyJsonLd(urlFor(configuration.avatarImage).url())}
       />
