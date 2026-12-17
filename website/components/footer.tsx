@@ -88,7 +88,7 @@ const Footer = () => {
             {year}
           </p>
           <a
-            href="https://www.dandev.solutions"
+            href="https://www.dandev.solutions/work/bosacks"
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-3 hover:underline"
