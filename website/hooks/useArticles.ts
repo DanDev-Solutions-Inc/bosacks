@@ -1,8 +1,14 @@
+import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { client } from "@client";
 import { Article } from "@interfaces/sanity/Article";
-import { itemsPerPage, publishedDateDesc } from "@utils/constants";
+import { Category } from "@interfaces/sanity/Category";
+import {
+  itemsPerPage,
+  publishedDateAsc,
+  publishedDateDesc,
+} from "@utils/constants";
 import { getArticlesQuery, getCountQuery } from "@utils/groq-helper";
 
 export interface ArticleFilters {
@@ -24,8 +30,50 @@ const defaultFilters: ArticleFilters = {
 const isDefault = ({ search, category, order }: ArticleFilters) =>
   !search.trim() && !category && order === publishedDateDesc;
 
-const useArticles = (initialArticles: Article[], initialTotal: number) => {
+const sameFilters = (a: ArticleFilters, b: ArticleFilters) =>
+  a.search.trim() === b.search.trim() &&
+  a.category === b.category &&
+  a.order === b.order;
+
+// The filters live in the address (?q=…&category=…&sort=oldest), so a
+// filtered list can be shared, bookmarked and restored with the back button.
+// The category is its slug there and its title here.
+const readUrl = (search: string, categories: Category[]): ArticleFilters => {
+  const params = new URLSearchParams(search);
+  const slug = params.get("category");
+  return {
+    search: params.get("q") ?? "",
+    category:
+      categories.find((category) => category.slug.current === slug)?.title ??
+      "",
+    order:
+      params.get("sort") === "oldest" ? publishedDateAsc : publishedDateDesc,
+  };
+};
+
+const urlFor = (
+  pathname: string,
+  { search, category, order }: ArticleFilters,
+  categories: Category[]
+) => {
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("q", search.trim());
+  const slug = categories.find(({ title }) => title === category)?.slug.current;
+  if (slug) params.set("category", slug);
+  if (order === publishedDateAsc) params.set("sort", "oldest");
+  const query = params.toString();
+  return query ? `${pathname}?${query}` : pathname;
+};
+
+const useArticles = (
+  initialArticles: Article[],
+  initialTotal: number,
+  categories: Category[]
+) => {
+  const router = useRouter();
   const [filters, setFilters] = useState(defaultFilters);
+  // The filters the results are for, read by the URL listeners.
+  const current = useRef(defaultFilters);
   const [articles, setArticles] = useState(initialArticles);
   const [total, setTotal] = useState(initialTotal);
   const [status, setStatus] = useState<Status>("idle");
@@ -91,27 +139,63 @@ const useArticles = (initialArticles: Article[], initialTotal: number) => {
     []
   );
 
+  // Shallow routing keeps the page's server data, and the URL only changes
+  // after the search pauses, so typing doesn't fight the address bar. Typing
+  // replaces the entry; a category, sort or clear adds one for the back button.
+  const writeUrl = useCallback(
+    (next: ArticleFilters, mode: "push" | "replace") => {
+      const url = urlFor(router.pathname, next, categories);
+      if (url === router.asPath) return;
+      router[mode](url, undefined, { shallow: true, scroll: false });
+    },
+    [router, categories]
+  );
+
+  const apply = useCallback(
+    (next: ArticleFilters, delay: number, onSettle?: () => void) => {
+      clearTimeout(timer.current);
+      latestRequest.current++;
+      current.current = next;
+      setFilters(next);
+
+      if (isDefault(next)) {
+        setArticles(initialArticles);
+        setTotal(initialTotal);
+        setShownDefault(true);
+        setResultsKey((key) => key + 1);
+        setStatus("idle");
+        onSettle?.();
+        return;
+      }
+
+      // The current results stay on screen until the new ones arrive, so a
+      // quick answer doesn't flash an empty grid.
+      setStatus("loading");
+      timer.current = setTimeout(() => {
+        onSettle?.();
+        load(next, []);
+      }, delay);
+    },
+    [initialArticles, initialTotal, load]
+  );
+
+  // A shared link, a reload, or back and forward between filtered views.
+  useEffect(() => {
+    if (!router.isReady) return;
+    const sync = () => {
+      const fromUrl = readUrl(window.location.search, categories);
+      if (!sameFilters(fromUrl, current.current)) apply(fromUrl, 0);
+    };
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [router.isReady, categories, apply]);
+
   const updateFilters = (changes: Partial<ArticleFilters>) => {
     const next = { ...filters, ...changes };
-    clearTimeout(timer.current);
-    latestRequest.current++;
-    setFilters(next);
-
-    if (isDefault(next)) {
-      setArticles(initialArticles);
-      setTotal(initialTotal);
-      setShownDefault(true);
-      setResultsKey((key) => key + 1);
-      setStatus("idle");
-      return;
-    }
-
-    // The current results stay on screen until the new ones arrive, so a quick
-    // answer doesn't flash an empty grid.
-    setStatus("loading");
-    timer.current = setTimeout(
-      () => load(next, []),
-      changes.search === undefined ? 0 : searchDelay
+    const typing = changes.search !== undefined && Object.keys(changes).length === 1;
+    apply(next, typing ? searchDelay : 0, () =>
+      writeUrl(next, typing ? "replace" : "push")
     );
   };
 
