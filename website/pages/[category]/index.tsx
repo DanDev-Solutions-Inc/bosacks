@@ -73,7 +73,7 @@ const CategoryPage = ({
                   href={getCategoryPath(slug, number)}
                   aria-label={`Page ${number}`}
                   aria-current={number === page ? "page" : undefined}
-                  className="flex h-10 min-w-10 items-center justify-center rounded border border-neutral-300 px-3 text-sm hover:border-primary hover:text-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-white"
+                  className="flex h-10 min-w-10 items-center justify-center rounded border border-neutral-300 px-3 text-sm transition-colors duration-300 hover:border-primary hover:text-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-white"
                 >
                   {number}
                 </Link>

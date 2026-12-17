@@ -5,7 +5,6 @@ export interface FiltersProps {
   filters: ArticleFilters;
   categories: Category[];
   isLoading: boolean;
-  canClear: boolean;
+  totalArticles: number;
   onChange: (changes: Partial<ArticleFilters>) => void;
-  onClear: () => void;
 }

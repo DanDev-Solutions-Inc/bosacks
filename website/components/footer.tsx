@@ -25,7 +25,7 @@ const Footer = () => {
             )}
             {global?.subscribeLink && (
               <a
-                className="inline-block underline"
+                className="footer-link inline-block [--rest:100%]"
                 href={global.subscribeLink}
                 target="_blank"
                 rel="noreferrer"
@@ -39,29 +39,29 @@ const Footer = () => {
           <h3 className="font-bold mb-3">BoSacks Speaks Out</h3>
           <ul className="space-y-2">
             <li>
-              <Link href="/articles" className="text-sm hover:underline">
+              <Link href="/articles" className="footer-link text-sm">
                 Browse Articles
               </Link>
             </li>
             <li>
-              <Link href="/biography" className="text-sm hover:underline">
+              <Link href="/biography" className="footer-link text-sm">
                 Read Biography
               </Link>
             </li>
             <li>
-              <Link href="/newsletter" className="text-sm hover:underline">
+              <Link href="/newsletter" className="footer-link text-sm">
                 Newsletter
               </Link>
             </li>
             <li>
-              <Link href="/advertise" className="text-sm hover:underline">
+              <Link href="/advertise" className="footer-link text-sm">
                 Advertise
               </Link>
             </li>
             <li>
               <Link
                 href="/publishing-links"
-                className="text-sm hover:underline"
+                className="footer-link text-sm"
               >
                 Links
               </Link>
@@ -70,7 +70,7 @@ const Footer = () => {
               <Link
                 href="mailto:bo@bosacks.com"
                 target="_blank"
-                className="text-sm hover:underline"
+                className="footer-link text-sm"
               >
                 Contact Us
               </Link>
@@ -82,7 +82,7 @@ const Footer = () => {
         <div className="flex flex-col items-center gap-4 border-t border-white/20 pt-6 text-xs md:flex-row md:justify-between">
           <p className="mb-0">
             Copyright ©{" "}
-            <Link href="/" className="hover:underline">
+            <Link href="/" className="footer-link">
               BoSacks
             </Link>{" "}
             {year}
@@ -91,7 +91,7 @@ const Footer = () => {
             href="https://www.dandev.solutions/work/bosacks"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-3 hover:underline"
+            className="flex items-center gap-3 opacity-90 transition-opacity duration-300 hover:opacity-100"
           >
             Built by
             <Image

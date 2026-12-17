@@ -11,8 +11,11 @@ const FeaturedArticle = ({ article }: FeaturedArticleProps) => {
   const path = getArticlePath(article);
 
   return (
-    <section className="container mb-10 grid gap-6 md:mb-12 md:grid-cols-[2fr_3fr]">
-      <Link href={path}>
+    <section
+      className="container mb-10 grid gap-6 md:mb-12 md:grid-cols-[2fr_3fr]"
+      data-reveal
+    >
+      <Link href={path} className="group">
         <ArticleImage article={article} priority />
       </Link>
       <div className="flex flex-col items-start justify-center gap-4">
