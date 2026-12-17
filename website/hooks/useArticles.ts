@@ -29,6 +29,10 @@ const useArticles = (initialArticles: Article[], initialTotal: number) => {
   const [articles, setArticles] = useState(initialArticles);
   const [total, setTotal] = useState(initialTotal);
   const [status, setStatus] = useState<Status>("idle");
+  // Whether the articles on screen are the default view's, and a number that
+  // changes with each new set of results (not when more are loaded).
+  const [shownDefault, setShownDefault] = useState(true);
+  const [resultsKey, setResultsKey] = useState(0);
 
   // Only the newest request may update state, so a slow early response can't
   // overwrite the results of a later search.
@@ -66,12 +70,21 @@ const useArticles = (initialArticles: Article[], initialTotal: number) => {
         if (request !== latestRequest.current) return;
 
         setArticles([...existing, ...items]);
+        if (!start) {
+          setShownDefault(false);
+          setResultsKey((key) => key + 1);
+        }
         // An empty page means there is nothing left, whatever the count says.
         setTotal(items.length ? count : existing.length);
         setStatus("idle");
       } catch (e) {
         if (request !== latestRequest.current) return;
         console.error((e as Error).message);
+        // A failed new search must not leave the previous results under it.
+        if (!start) {
+          setArticles([]);
+          setShownDefault(false);
+        }
         setStatus("error");
       }
     },
@@ -87,11 +100,14 @@ const useArticles = (initialArticles: Article[], initialTotal: number) => {
     if (isDefault(next)) {
       setArticles(initialArticles);
       setTotal(initialTotal);
+      setShownDefault(true);
+      setResultsKey((key) => key + 1);
       setStatus("idle");
       return;
     }
 
-    setArticles([]);
+    // The current results stay on screen until the new ones arrive, so a quick
+    // answer doesn't flash an empty grid.
     setStatus("loading");
     timer.current = setTimeout(
       () => load(next, []),
@@ -104,8 +120,10 @@ const useArticles = (initialArticles: Article[], initialTotal: number) => {
     filters,
     status,
     total,
-    hasMore: articles.length < total,
+    hasMore: status !== "loading" && articles.length < total,
     isDefaultView: isDefault(filters),
+    shownDefault,
+    resultsKey,
     updateFilters,
     clearFilters: () => updateFilters(defaultFilters),
     loadMore: () => load(filters, articles),

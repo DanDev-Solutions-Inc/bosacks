@@ -1,5 +1,4 @@
 import { GetServerSideProps, NextPage } from "next";
-import Link from "next/link";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 import { client } from "@client";
@@ -21,8 +20,6 @@ import {
 } from "@utils/groq-helper";
 import { publishedDateDesc, itemsPerPage } from "@utils/constants";
 import { cachePage, getLayoutGlobal } from "@utils/server-helper";
-import { getCategoryPath } from "@utils/seo-helper";
-import { formatCategory } from "@utils/string-helper";
 import { Category } from "@interfaces/sanity/Category";
 import { ArticlesPageProps } from "@interfaces/ArticlesPageProps";
 import useArticles from "../hooks/useArticles";
@@ -39,6 +36,8 @@ const Articles: NextPage<ArticlesPageProps> = ({
     total,
     hasMore,
     isDefaultView,
+    shownDefault,
+    resultsKey,
     updateFilters,
     clearFilters,
     loadMore,
@@ -47,13 +46,13 @@ const Articles: NextPage<ArticlesPageProps> = ({
   const isLoading = status === "loading";
   const isEmpty = status === "idle" && articles.length === 0;
   // The default view already shows the newest article as the featured one.
-  const listedArticles = isDefaultView ? articles.slice(1) : articles;
+  const listedArticles = shownDefault ? articles.slice(1) : articles;
 
-  const getStatusMessage = () => {
-    if (isLoading) return "Searching articles…";
-    if (status === "error" || isEmpty) return "";
-    return `${total} ${total === 1 ? "article" : "articles"}`;
-  };
+  const countText =
+    status === "error" || isEmpty
+      ? ""
+      : `${total} ${total === 1 ? "article" : "articles"}`;
+  const canClear = !isDefaultView || filters.search !== "";
 
   return (
     <>
@@ -63,39 +62,55 @@ const Articles: NextPage<ArticlesPageProps> = ({
         path="/articles"
       />
       <h1 className="sr-only">BoSacks Articles</h1>
-      {isDefaultView && initialArticles[0] && (
-        <FeaturedArticle article={initialArticles[0]} />
-      )}
-      <section className="container" aria-busy={isLoading}>
+      {/* The search sits above the featured article, so it stays put while
+          you type and the featured article folds away. */}
+      <section className="container">
         <Filters
           filters={filters}
           categories={categories}
           isLoading={isLoading}
-          canClear={!isDefaultView || filters.search !== ""}
+          totalArticles={totalArticles}
           onChange={updateFilters}
-          onClear={clearFilters}
         />
-        <nav
-          aria-label="Categories"
-          className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-primary"
-        >
-          {categories.map((category) => (
-            <Link
-              key={category._id}
-              href={getCategoryPath(category.slug.current)}
-              className="text-link"
+        <div className="my-6 flex min-h-5 items-center gap-4 text-sm text-neutral-600">
+          {/* Shows the previous count, dimmed, while a search runs. */}
+          <p
+            role="status"
+            className={`mb-0 transition-opacity duration-300 ${
+              isLoading ? "opacity-50 delay-200" : ""
+            }`}
+          >
+            <span key={countText} className="fade-in inline-block">
+              {countText}
+            </span>
+            {isLoading && <span className="sr-only">Searching articles…</span>}
+          </p>
+          {canClear && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-link fade-in text-primary"
             >
-              All {formatCategory(category.title)} articles
-            </Link>
-          ))}
-        </nav>
-        <p className="my-6 min-h-5 text-sm text-neutral-600" role="status">
-          <span key={getStatusMessage()} className="fade-in inline-block">
-            {getStatusMessage()}
-          </span>
-        </p>
-
-        {isLoading && (
+              Clear filters
+            </button>
+          )}
+        </div>
+      </section>
+      {initialArticles[0] && (
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out-expo motion-reduce:transition-none ${
+            isDefaultView ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"
+          }`}
+          inert={!isDefaultView}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <FeaturedArticle article={initialArticles[0]} />
+          </div>
+        </div>
+      )}
+      <section className="container" aria-busy={isLoading}>
+        {/* Placeholders only when there are no results to keep on screen. */}
+        {isLoading && articles.length === 0 && (
           <ArticleGrid>
             <ArticleSkeletons count={6} />
           </ArticleGrid>
@@ -112,18 +127,27 @@ const Articles: NextPage<ArticlesPageProps> = ({
         )}
 
         {articles.length > 0 && (
-          <InfiniteScroll
-            dataLength={articles.length}
-            next={loadMore}
-            hasMore={hasMore && status !== "error"}
-            scrollThreshold="800px"
-            loader={<ArticleSkeletons count={3} />}
-            className={articleGridClass}
+          // Results being replaced dim, but only if the new ones take a moment.
+          <div
+            className={`transition-opacity duration-300 ${
+              isLoading ? "pointer-events-none opacity-40 delay-200" : ""
+            }`}
           >
-            {listedArticles.map((article) => (
-              <ArticleItem key={article._id} article={article} />
-            ))}
-          </InfiniteScroll>
+            {/* A new key for each new set of results, so they rise in together. */}
+            <InfiniteScroll
+              key={resultsKey}
+              dataLength={articles.length}
+              next={loadMore}
+              hasMore={hasMore && status !== "error"}
+              scrollThreshold="800px"
+              loader={<ArticleSkeletons count={3} />}
+              className={articleGridClass}
+            >
+              {listedArticles.map((article) => (
+                <ArticleItem key={article._id} article={article} />
+              ))}
+            </InfiniteScroll>
+          </div>
         )}
 
         {status === "error" && (
