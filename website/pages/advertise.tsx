@@ -13,7 +13,7 @@ const Advertise = ({ configuration }: AdvertisePageProps) => {
     <>
       <Seo
         title={`Advertise | BoSacks`}
-        description="Advertise with BoSacks and reach publishing executives, editors and media professionals through the Heard on the Web newsletter."
+        description="Reach publishing executives, editors and media professionals by advertising in the Heard on the Web newsletter."
         path="/advertise"
       />
       <section className="container advertise">

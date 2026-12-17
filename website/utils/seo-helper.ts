@@ -8,12 +8,19 @@ import { formatCategory } from "./string-helper";
 export const siteUrl = "https://www.bosacks.com";
 export const siteName = "BoSacks";
 export const siteDescription =
-  "Commentary on publishing, printing and media from Bob “BoSacks” Sacks, a publishing industry veteran since 1972 and publisher of the Heard on the Web newsletter.";
+  "Publishing and media commentary from Bob “BoSacks” Sacks, an industry veteran since 1972 and publisher of Heard on the Web.";
+// Share card for pages without their own image, at the 1.91:1 size social
+// platforms expect.
 export const defaultImage = {
+  url: `${siteUrl}/assets/og-image.png`,
+  width: 1200,
+  height: 630,
+  alt: "BoSacks: Publishing and Media Industry Commentary",
+};
+export const logoImage = {
   url: `${siteUrl}/assets/logo.png`,
   width: 1136,
   height: 422,
-  alt: "BoSacks Media Intelligence: Heard on the Web",
 };
 
 const personId = `${siteUrl}/biography#person`;
@@ -101,7 +108,7 @@ const organization = {
   "@id": organizationId,
   name: siteName,
   url: siteUrl,
-  logo: { "@type": "ImageObject", ...defaultImage, alt: undefined },
+  logo: { "@type": "ImageObject", ...logoImage },
   founder: { "@id": personId },
 };
 

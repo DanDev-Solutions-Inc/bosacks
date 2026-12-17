@@ -58,7 +58,7 @@ const Articles: NextPage<ArticlesPageProps> = ({
     <>
       <Seo
         title="Articles | BoSacks"
-        description="Browse and search the BoSacks archive of articles and commentary on magazines, newspapers, printing, advertising and digital media."
+        description="Search the BoSacks archive of commentary on magazines, newspapers, printing, advertising and digital media."
         path="/articles"
       />
       <h1 className="sr-only">BoSacks Articles</h1>
