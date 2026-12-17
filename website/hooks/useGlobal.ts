@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import { client } from "@client";
 import { Global } from "@interfaces/sanity/Global";
-import { getItemQuery } from "@utils/groq-helper";
+import { getLayoutQuery } from "@utils/groq-helper";
+import { GlobalContext } from "../context/global-context";
 
 // Shared so the navbar and footer make one request between them.
 let request: Promise<Global> | undefined;
 
 const fetchGlobal = () => {
-  request ??= client.fetch<Global>(...getItemQuery("global")).catch((e) => {
+  request ??= client.fetch<Global>(...getLayoutQuery()).catch((e) => {
     request = undefined;
     throw e;
   });
@@ -16,9 +17,11 @@ const fetchGlobal = () => {
 };
 
 const useGlobal = () => {
+  const initial = useContext(GlobalContext);
   const [global, setGlobal] = useState<Global>();
 
   useEffect(() => {
+    if (initial) return;
     let isMounted = true;
     fetchGlobal()
       .then((result) => isMounted && setGlobal(result))
@@ -27,9 +30,9 @@ const useGlobal = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initial]);
 
-  return global;
+  return initial ?? global;
 };
 
 export default useGlobal;

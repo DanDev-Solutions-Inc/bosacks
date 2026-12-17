@@ -46,7 +46,8 @@ npm run start    # Run migration script
 Content is authored in Sanity Studio (cms/) and fetched by the Next.js frontend via the Sanity client using GROQ queries. There are no Next.js API routes.
 
 - Initial page data is fetched in each page's `getServerSideProps`.
-- `/articles` also queries Sanity **directly from the browser** for search, sorting, category filtering, and infinite scroll, and the navbar and footer share one client-side fetch of the `global` document (`hooks/useGlobal.ts`). This is why `next.config.js` inlines `SANITY_PROJECT_ID` and `SANITY_DATASET` through `env`. `client.tsx` ships to the browser, so never add a token to it. Outside production hosts, browser queries go through the `/sanity` rewrite in `next.config.js`, because Sanity's CORS allowlist rejects other origins.
+- `/articles` also queries Sanity **directly from the browser** for search, sorting, category filtering, and infinite scroll, and the 404 page fetches the navbar and footer settings the same way (`hooks/useGlobal.ts`). This is why `next.config.js` inlines `SANITY_PROJECT_ID` and `SANITY_DATASET` through `env`. `client.tsx` ships to the browser, so never add a token to it. Outside production hosts, browser queries go through the `/sanity` rewrite in `next.config.js`, because Sanity's CORS allowlist rejects other origins.
+- Every page's `getServerSideProps` must return `global: await getLayoutGlobal()` so the navbar and footer links are in the HTML, and call `cachePage(res)` before returning props (not for 404s or redirects). Both are in `utils/server-helper.ts`. Published edits can take a minute or more to appear.
 - Helpers in `groq-helper.ts` return a `[query, params]` tuple; call them as `client.fetch(...getArticleQuery(slug))`. Pass user input as `$params`, never by interpolating it into the query.
 
 The documented website env and the Studio both point at the `production` dataset. Project ID and dataset are hardcoded in `cms/sanity.config.ts` and `cms/sanity.cli.ts`.
@@ -64,9 +65,10 @@ The documented website env and the Studio both point at the `production` dataset
 Next.js file-based routing:
 - `/` → home page with 12 featured articles
 - `/articles` → article listing with infinite scroll, search, and category filtering
+- `/[category]` → category archive with paginated links (`?page=2`), the crawlable route to every article
 - `/[category]/[slug]` → dynamic article detail page
-- `/advertise`, `/biography`, `/publishing-links` → static pages
-- `/sitemap.xml`, `/llms.txt` → generated from Sanity in `getServerSideProps` (`robots.txt` is a static file in `public/`)
+- `/advertise`, `/biography`, `/newsletter`, `/publishing-links` → static pages
+- `/sitemap.xml`, `/llms.txt`, `/rss.xml` → generated from Sanity in `getServerSideProps` (`robots.txt` is a static file in `public/`)
 
 `_app.tsx` wraps every page in `layout/page.tsx` (navbar and footer) unless the page defines `getLayout`.
 
@@ -74,7 +76,9 @@ Import the navbar, footer, and hamburger menu statically: loading them with `nex
 
 ### SEO
 
-Every page renders `components/seo.tsx`, which needs a unique `title`, `description`, and `path` (for the canonical URL). Structured data (JSON-LD), the canonical origin, and description fallbacks live in `utils/seo-helper.ts`. New static pages must also be added to `pages/sitemap.xml.tsx`.
+Every page renders `components/seo.tsx`, which needs a unique `title`, `description`, and `path` (for the canonical URL). Structured data (JSON-LD), the canonical origin, and description fallbacks live in `utils/seo-helper.ts`. New static pages must also be added to `pages/sitemap.xml.tsx`. Articles without body text are `noindex` and left out of the sitemap.
+
+`components/components.tsx` renders short, fully bold paragraphs as `<h2>` and strips ChatGPT tracking tags from links.
 
 ### Path Aliases (website)
 

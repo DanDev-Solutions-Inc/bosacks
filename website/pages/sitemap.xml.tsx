@@ -1,8 +1,14 @@
 import { GetServerSideProps } from "next";
 
 import { client } from "@client";
-import { getSitemapQuery } from "@utils/groq-helper";
-import { absoluteUrl, getArticlePath } from "@utils/seo-helper";
+import { Category } from "@interfaces/sanity/Category";
+import { getItemsQuery, getSitemapQuery } from "@utils/groq-helper";
+import {
+  absoluteUrl,
+  getArticlePath,
+  getCategoryPath,
+} from "@utils/seo-helper";
+import { escapeXml } from "@utils/string-helper";
 
 const Sitemap = () => null;
 
@@ -12,22 +18,27 @@ const staticPaths = [
   "/",
   "/articles",
   "/biography",
+  "/newsletter",
   "/advertise",
   "/publishing-links",
 ];
 
-const escapeXml = (value: string) =>
-  value.replace(/[<>&'"]/g, (character) => `&#${character.charCodeAt(0)};`);
-
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
-  const articles: any[] = await client.fetch(...getSitemapQuery());
+  const [articles, categories] = await Promise.all([
+    client.fetch<any[]>(...getSitemapQuery()),
+    client.fetch<Category[]>(...getItemsQuery("category")),
+  ]);
+  const paths = [
+    ...staticPaths,
+    ...categories.map((category) => getCategoryPath(category.slug.current)),
+  ];
 
   const urls = [
-    ...staticPaths.map((path) => `<url><loc>${absoluteUrl(path)}</loc></url>`),
+    ...paths.map((path) => `<url><loc>${absoluteUrl(path)}</loc></url>`),
     ...articles.map(
       (article) =>
         `<url><loc>${escapeXml(
-          absoluteUrl(encodeURI(getArticlePath(article)))
+          absoluteUrl(getArticlePath(article))
         )}</loc><lastmod>${article._updatedAt}</lastmod></url>`
     ),
   ];

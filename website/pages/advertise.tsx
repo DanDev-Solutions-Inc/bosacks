@@ -3,6 +3,7 @@ import Seo from "@components/seo";
 
 import { client } from "@client";
 import { getItemQuery } from "@utils/groq-helper";
+import { cachePage, getLayoutGlobal } from "@utils/server-helper";
 import { PortableText } from "@portabletext/react";
 import { components } from "@components/components";
 import { AdvertisePageProps } from "@interfaces/AdvertisePageProps";
@@ -29,9 +30,13 @@ const Advertise = ({ configuration }: AdvertisePageProps) => {
 
 export default Advertise;
 
-export const getServerSideProps: GetServerSideProps = async (_context) => {
-  const configuration: Global = await client.fetch(...getItemQuery("global"));
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  const [configuration, global] = await Promise.all([
+    client.fetch<Global>(...getItemQuery("global")),
+    getLayoutGlobal(),
+  ]);
+  cachePage(res);
   return {
-    props: { configuration },
+    props: { configuration, global },
   };
 };

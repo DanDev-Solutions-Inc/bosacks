@@ -9,9 +9,17 @@ interface SeoProps {
   path: string;
   openGraph?: NextSeoProps["openGraph"];
   jsonLd?: object;
+  noindex?: boolean;
 }
 
-const Seo = ({ title, description, path, openGraph, jsonLd }: SeoProps) => {
+const Seo = ({
+  title,
+  description,
+  path,
+  openGraph,
+  jsonLd,
+  noindex,
+}: SeoProps) => {
   const url = absoluteUrl(path);
 
   return (
@@ -20,6 +28,7 @@ const Seo = ({ title, description, path, openGraph, jsonLd }: SeoProps) => {
         title,
         description,
         canonical: url,
+        noindex,
         openGraph: {
           type: "website",
           siteName,
@@ -33,6 +42,13 @@ const Seo = ({ title, description, path, openGraph, jsonLd }: SeoProps) => {
         twitter: { cardType: "summary_large_image", site: "@BoSacks" },
         robotsProps: { maxSnippet: -1, maxImagePreview: "large" },
       })}
+      <link
+        key="rss"
+        rel="alternate"
+        type="application/rss+xml"
+        title={siteName}
+        href={absoluteUrl("/rss.xml")}
+      />
       {jsonLd && (
         <script
           key="json-ld"

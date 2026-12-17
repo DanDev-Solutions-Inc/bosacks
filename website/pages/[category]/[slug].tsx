@@ -1,30 +1,42 @@
 import { GetServerSideProps } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { PortableText } from "@portabletext/react";
 import { dateHelper } from "@utils/date-helper";
 
 import { client } from "@client";
-import { getArticleQuery } from "@utils/groq-helper";
+import { getArticleQuery, getRelatedArticlesQuery } from "@utils/groq-helper";
+import { cachePage, getLayoutGlobal } from "@utils/server-helper";
+import { formatCategory } from "@utils/string-helper";
 import {
   getCroppedDimensions,
   getImageLoader,
   urlFor,
 } from "@utils/image-helper";
 import { components } from "@components/components";
+import ArticleGrid from "@components/article-grid";
+import ArticleItem from "@components/article-item";
 import Seo from "@components/seo";
 import {
   getArticleDescription,
   getArticleJsonLd,
   getArticlePath,
+  getArticleTitle,
+  getCategoryPath,
+  hasBody,
+  isBoSacks,
 } from "@utils/seo-helper";
 
-const Article = ({ article }: any) => {
+const Article = ({ article, related }: any) => {
+  const { author } = article;
+  const category = formatCategory(article.category);
+  const categoryPath = getCategoryPath(article.categorySlug.current);
+
   return (
     <>
       <Seo
-        title={`${article.title.trim()}${
-          article.title.includes("BoSacks") ? "" : " | BoSacks"
-        }`}
+        title={getArticleTitle(article)}
+        noindex={!hasBody(article)}
         description={getArticleDescription(article)}
         path={getArticlePath(article)}
         jsonLd={getArticleJsonLd(article)}
@@ -34,7 +46,7 @@ const Article = ({ article }: any) => {
           article: {
             publishedTime: article.publishedDate,
             modifiedTime: article._updatedAt,
-            authors: article.author ? [article.author] : undefined,
+            authors: author ? [author] : undefined,
           },
           ...(article.image && {
             images: [
@@ -52,12 +64,28 @@ const Article = ({ article }: any) => {
         <h1 className="text-[22px] md:text-[28px] leading-tight font-bold mb-4">
           {article.title}
         </h1>
-        <div className="flex space-x-4 mb-4">
-          <p className="text-[14px] text-primary">By {article.author}</p>
+        <div className="flex flex-wrap gap-x-4 mb-4">
+          {author && (
+            <p className="text-[14px] text-primary">
+              By{" "}
+              {isBoSacks(author) ? (
+                <Link href="/biography" rel="author" className="underline">
+                  {author}
+                </Link>
+              ) : (
+                author
+              )}
+            </p>
+          )}
           <p className="text-[14px] text-primary">
             <time dateTime={article.publishedDate}>
               {dateHelper(article.publishedDate)}
             </time>
+          </p>
+          <p className="text-[14px] text-primary">
+            <Link href={categoryPath} className="underline">
+              {category}
+            </Link>
           </p>
         </div>
         <div>
@@ -79,17 +107,45 @@ const Article = ({ article }: any) => {
           )}
         </div>
       </article>
+      {related.length > 0 && (
+        <section className="container mt-12">
+          <h2 className="mb-6 text-[22px] font-bold">More from {category}</h2>
+          <ArticleGrid>
+            {related.map((item: any) => (
+              <ArticleItem key={item._id} article={item} />
+            ))}
+          </ArticleGrid>
+        </section>
+      )}
     </>
   );
 };
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
-  const { slug } = context.query;
-  const article = await client.fetch(...getArticleQuery(slug as string));
+  const { category, slug } = context.params as Record<string, string>;
+  const [article, global] = await Promise.all([
+    client.fetch(...getArticleQuery(slug)),
+    getLayoutGlobal(),
+  ]);
 
-  if (!article) return { notFound: true };
+  if (!article?.categorySlug) return { notFound: true };
 
-  return { props: { article } };
+  if (category !== article.categorySlug.current) {
+    return {
+      redirect: { destination: getArticlePath(article), permanent: true },
+    };
+  }
+
+  const { older, newest } = await client.fetch(
+    ...getRelatedArticlesQuery(article)
+  );
+  const related = [
+    ...older,
+    ...newest.filter((item: any) => !older.some((o: any) => o._id === item._id)),
+  ].slice(0, 3);
+
+  cachePage(context.res);
+  return { props: { article, related, global } };
 };
 
 export default Article;

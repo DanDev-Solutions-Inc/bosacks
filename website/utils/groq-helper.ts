@@ -55,13 +55,56 @@ export const getArticleQuery = (slug: string): GroqQuery => [
     image,
     "category": category->title,  
     "author": author->title,
-    "categorySlug": category->slug,}
+    "categorySlug": category->slug,
+    _id,}
 `,
   { slug },
 ];
 
+// The next older articles in the category, topped up with the newest ones, so
+// every article is linked from at least one other page.
+export const getRelatedArticlesQuery = (article: {
+  _id: string;
+  category: string;
+  publishedDate: string;
+}): GroqQuery => {
+  const fields = `{
+    _id,
+    title,
+    slug,
+    publishedDate,
+    excerpt,
+    image,
+    "category": category->title,
+    "categorySlug": category->slug,
+  }`;
+  const filter = `_type == "article" && category->title == $category && _id != $id`;
+  return [
+    `{
+  "older": *[${filter} && (publishedDate < $date || (publishedDate == $date && _id > $id))] | order(publishedDate desc, _id)[0...3]${fields},
+  "newest": *[${filter}] | order(publishedDate desc, _id)[0...3]${fields},
+}`,
+    {
+      id: article._id,
+      category: article.category,
+      date: article.publishedDate ?? "",
+    },
+  ];
+};
+
+export const getCategoryQuery = (slug: string): GroqQuery => [
+  `*[_type == "category" && slug.current == $slug][0]`,
+  { slug },
+];
+
+// Only what the navbar and footer need, because it is sent with every page.
+export const getLayoutQuery = (): GroqQuery => [
+  `*[_type == "global"][0]{ twitter, linkedIn, subscribeLink, footerDescription }`,
+  {},
+];
+
 export const getSitemapQuery = (): GroqQuery => [
-  `*[_type == "article" && defined(slug.current) && defined(category->slug.current)]{
+  `*[_type == "article" && defined(slug.current) && defined(category->slug.current) && length(pt::text(body)) > 0]{
   slug,
   _updatedAt,
   "categorySlug": category->slug,

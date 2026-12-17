@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import Page from "@layout/page";
+import { GlobalContext } from "../context/global-context";
 import HamburgerMenuContextProvider from "../context/hamburger-menu-context";
 
 import "@styles/globals.css";
@@ -16,11 +17,13 @@ const MyApp: NextComponentType<AppContext, AppInitialProps, AppLayoutProps> = ({
   const getLayout =
     Component.getLayout || ((page: ReactNode) => <Page>{page}</Page>);
   return (
-    <HamburgerMenuContextProvider>
-      {getLayout(<Component {...pageProps} />)}
-      <Analytics />
-      <SpeedInsights />
-    </HamburgerMenuContextProvider>
+    <GlobalContext.Provider value={pageProps.global}>
+      <HamburgerMenuContextProvider>
+        {getLayout(<Component {...pageProps} />)}
+        <Analytics />
+        <SpeedInsights />
+      </HamburgerMenuContextProvider>
+    </GlobalContext.Provider>
   );
 };
 

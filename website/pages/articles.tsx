@@ -1,4 +1,5 @@
 import { GetServerSideProps, NextPage } from "next";
+import Link from "next/link";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 import { client } from "@client";
@@ -18,6 +19,9 @@ import {
   getItemsQuery,
 } from "@utils/groq-helper";
 import { publishedDateDesc, itemsPerPage } from "@utils/constants";
+import { cachePage, getLayoutGlobal } from "@utils/server-helper";
+import { getCategoryPath } from "@utils/seo-helper";
+import { formatCategory } from "@utils/string-helper";
 import { Category } from "@interfaces/sanity/Category";
 import { ArticlesPageProps } from "@interfaces/ArticlesPageProps";
 import useArticles from "../hooks/useArticles";
@@ -70,6 +74,20 @@ const Articles: NextPage<ArticlesPageProps> = ({
           onChange={updateFilters}
           onClear={clearFilters}
         />
+        <nav
+          aria-label="Categories"
+          className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-primary"
+        >
+          {categories.map((category) => (
+            <Link
+              key={category._id}
+              href={getCategoryPath(category.slug.current)}
+              className="underline"
+            >
+              All {formatCategory(category.title)} articles
+            </Link>
+          ))}
+        </nav>
         <p className="my-6 min-h-5 text-sm text-neutral-600" role="status">
           {getStatusMessage()}
         </p>
@@ -134,17 +152,19 @@ const Articles: NextPage<ArticlesPageProps> = ({
   );
 };
 
-export const getServerSideProps: GetServerSideProps = async (_context) => {
-  const categories: Category[] = await client.fetch(
-    ...getItemsQuery("category")
-  );
-  const totalArticles = await client.fetch(...getCountQuery("article"));
-  const articles: Article[] = await client.fetch(
-    ...getArticlesQuery(publishedDateDesc, 0, itemsPerPage)
-  );
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  const [categories, totalArticles, articles, global] = await Promise.all([
+    client.fetch<Category[]>(...getItemsQuery("category")),
+    client.fetch<number>(...getCountQuery("article")),
+    client.fetch<Article[]>(
+      ...getArticlesQuery(publishedDateDesc, 0, itemsPerPage)
+    ),
+    getLayoutGlobal(),
+  ]);
+  cachePage(res);
 
   return {
-    props: { articles, categories, totalArticles },
+    props: { articles, categories, totalArticles, global },
   };
 };
 

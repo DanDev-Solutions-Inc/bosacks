@@ -5,6 +5,7 @@ import { urlFor } from "@utils/image-helper";
 import { client } from "@client";
 import { BiographyPageProps } from "@interfaces/BiographyPageProps";
 import { getItemQuery } from "@utils/groq-helper";
+import { cachePage, getLayoutGlobal } from "@utils/server-helper";
 import Button from "@components/button";
 import SocialLinks from "@components/social-links";
 import { Global } from "@interfaces/sanity/Global";
@@ -48,9 +49,13 @@ const Biography = ({ configuration }: BiographyPageProps) => {
 
 export default Biography;
 
-export const getServerSideProps: GetServerSideProps = async (_context) => {
-  const configuration: Global = await client.fetch(...getItemQuery("global"));
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  const [configuration, global] = await Promise.all([
+    client.fetch<Global>(...getItemQuery("global")),
+    getLayoutGlobal(),
+  ]);
+  cachePage(res);
   return {
-    props: { configuration },
+    props: { configuration, global },
   };
 };

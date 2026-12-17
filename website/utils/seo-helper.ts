@@ -1,6 +1,7 @@
 import { toPlainText } from "@portabletext/react";
 
 import { urlFor } from "./image-helper";
+import { formatCategory } from "./string-helper";
 
 // Canonical origin. Never derive it from request headers: preview deployments
 // and spoofed Host headers would leak into canonical URLs.
@@ -18,6 +19,8 @@ export const defaultImage = {
 const personId = `${siteUrl}/biography#person`;
 const organizationId = `${siteUrl}/#organization`;
 const websiteId = `${siteUrl}/#website`;
+const companyId = `${siteUrl}/#precision-media-group`;
+const newsletterId = `${siteUrl}/newsletter#newsletter`;
 
 const maxDescriptionLength = 160;
 
@@ -25,7 +28,33 @@ export const absoluteUrl = (path: string) =>
   `${siteUrl}${path === "/" ? "" : path}`;
 
 export const getArticlePath = (article: any) =>
-  `/${article.categorySlug.current}/${article.slug.current}`;
+  `/${article.categorySlug.current}/${encodeURIComponent(
+    article.slug.current
+  )}`;
+
+export const getCategoryPath = (slug: string, page = 1) =>
+  `/${slug}${page > 1 ? `?page=${page}` : ""}`;
+
+const maxTitleLength = 60;
+
+// Most titles open with "BoSacks Speaks Out:", which pushes the topic past the
+// point where search results cut titles off.
+export const getArticleTitle = (article: any) => {
+  const title = article.title.trim();
+  const topic =
+    title.replace(/^bosacks speaks out[\s:;-]*/i, "") ||
+    title;
+  const branded = `${topic} | ${siteName}`;
+  return topic.includes(siteName) || branded.length > maxTitleLength
+    ? topic
+    : branded;
+};
+
+export const hasBody = (article: any) =>
+  toPlainText(article.body ?? []).trim().length > 0;
+
+export const isBoSacks = (author?: string) =>
+  author === "Bob Sacks" || author === siteName;
 
 export const getArticleDescription = (article: any) => {
   const text = (article.excerpt || toPlainText(article.body ?? []))
@@ -47,6 +76,26 @@ const person = {
   ],
 };
 
+const company = {
+  "@type": "Organization",
+  "@id": companyId,
+  name: "Precision Media Group",
+};
+
+const newsletter = {
+  "@type": "Periodical",
+  "@id": newsletterId,
+  name: "Heard on the Web: Media Intelligence",
+  alternateName: "Heard on the Web",
+  url: absoluteUrl("/newsletter"),
+  description:
+    "Daily email newsletter of publishing industry news and commentary.",
+  inLanguage: "en-US",
+  isAccessibleForFree: true,
+  editor: { "@id": personId },
+  publisher: { "@id": companyId },
+};
+
 const organization = {
   "@type": "Organization",
   "@id": organizationId,
@@ -60,7 +109,7 @@ const groupAuthors = ["BoSacks Readers", "Ad Age Editors"];
 
 const getAuthor = (name?: string) => {
   if (!name || name === "Anonymous") return undefined;
-  if (name === "Bob Sacks" || name === "BoSacks") return person;
+  if (isBoSacks(name)) return person;
   return {
     "@type": groupAuthors.includes(name) ? "Organization" : "Person",
     name,
@@ -84,7 +133,41 @@ export const getHomeJsonLd = () =>
       publisher: { "@id": organizationId },
     },
     organization,
+    { ...person, worksFor: { "@id": companyId } },
+    company,
+    newsletter
+  );
+
+export const getNewsletterJsonLd = () =>
+  graph(
+    {
+      "@type": "WebPage",
+      url: absoluteUrl("/newsletter"),
+      name: "Heard on the Web Newsletter",
+      mainEntity: { "@id": newsletterId },
+    },
+    newsletter,
+    company,
     person
+  );
+
+const breadcrumbs = (...items: { name: string; item: string }[]) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: [{ name: "Home", item: siteUrl }, ...items].map(
+    (item, index) => ({ "@type": "ListItem", position: index + 1, ...item })
+  ),
+});
+
+export const getCategoryJsonLd = (name: string, path: string) =>
+  graph(
+    {
+      "@type": "CollectionPage",
+      url: absoluteUrl(path),
+      name,
+      isPartOf: { "@id": websiteId },
+      inLanguage: "en-US",
+    },
+    breadcrumbs({ name, item: absoluteUrl(path) })
   );
 
 export const getBiographyJsonLd = (image?: string) =>
@@ -95,7 +178,12 @@ export const getBiographyJsonLd = (image?: string) =>
       ...person,
       image,
       jobTitle: "Publisher",
-      award: ["Publishing Hall of Fame (2010)"],
+      worksFor: company,
+      award: [
+        "Publishing Hall of Fame (2010)",
+        "Champion of Education Award, Graphic Communications Scholarship, Award and Career Advancement Foundation (2010)",
+        "Lifetime Achievement Award, Niche Media (2023)",
+      ],
     },
   });
 
@@ -125,17 +213,12 @@ export const getArticleJsonLd = (article: any) => {
       },
       inLanguage: "en-US",
     },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { name: "Home", item: siteUrl },
-        { name: "Articles", item: absoluteUrl("/articles") },
-        { name: title, item: url },
-      ].map((item, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        ...item,
-      })),
-    }
+    breadcrumbs(
+      {
+        name: formatCategory(article.category),
+        item: absoluteUrl(getCategoryPath(article.categorySlug.current)),
+      },
+      { name: title, item: url }
+    )
   );
 };
