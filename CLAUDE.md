@@ -80,6 +80,10 @@ Every page renders `components/seo.tsx`, which needs a unique `title`, `descript
 
 `components/components.tsx` renders short, fully bold paragraphs as `<h2>` and strips ChatGPT tracking tags from links.
 
+### Motion
+
+`components/site-motion.tsx` (GSAP and Lenis) runs smooth scrolling, gliding same-page links, and scroll reveals, and is off when the visitor asks for reduced motion. Mark elements `data-reveal` (or a list `data-reveal-group`) to ease them in when they are reached; any that are added later, such as filter results, rise in as they arrive. `<main>` is keyed by URL in `layout/page.tsx`, so each page's content rises in with CSS (`[data-rise]` in `globals.css`). Use `scrollToTop()` from `site-motion.tsx`, not `window.scrollTo`. Hover link styles are the `text-link`, `nav-link` and `footer-link` classes in `globals.css`.
+
 ### Path Aliases (website)
 
 TypeScript path aliases configured in `tsconfig.json`:

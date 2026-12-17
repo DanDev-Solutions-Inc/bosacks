@@ -13,6 +13,7 @@ import Button from "@components/button";
 import FeaturedArticle from "@components/featured-article";
 import Filters from "@components/filters";
 import Seo from "@components/seo";
+import { scrollToTop } from "@components/site-motion";
 import {
   getArticlesQuery,
   getCountQuery,
@@ -82,14 +83,16 @@ const Articles: NextPage<ArticlesPageProps> = ({
             <Link
               key={category._id}
               href={getCategoryPath(category.slug.current)}
-              className="underline"
+              className="text-link"
             >
               All {formatCategory(category.title)} articles
             </Link>
           ))}
         </nav>
         <p className="my-6 min-h-5 text-sm text-neutral-600" role="status">
-          {getStatusMessage()}
+          <span key={getStatusMessage()} className="fade-in inline-block">
+            {getStatusMessage()}
+          </span>
         </p>
 
         {isLoading && (
@@ -143,7 +146,7 @@ const Articles: NextPage<ArticlesPageProps> = ({
             <Button
               text="Back to top"
               variant="secondary"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              onClick={scrollToTop}
             />
           </div>
         )}

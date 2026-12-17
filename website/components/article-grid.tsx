@@ -4,7 +4,7 @@ export const articleGridClass =
   "grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3";
 
 export const ArticleSkeleton = () => (
-  <div aria-hidden="true" className="animate-pulse motion-reduce:animate-none">
+  <div aria-hidden="true" className="skeleton">
     <div className="aspect-[4/3] rounded bg-neutral-200" />
     <div className="mt-4 h-5 w-11/12 rounded bg-neutral-200" />
     <div className="mt-2 h-5 w-2/3 rounded bg-neutral-200" />

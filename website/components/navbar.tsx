@@ -30,7 +30,7 @@ const Navbar = () => {
                   <Link
                     href={href}
                     aria-current={pathname === href ? "page" : undefined}
-                    className="flex h-10 items-center transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+                    className="nav-link flex h-10 items-center transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
                   >
                     {label}
                   </Link>

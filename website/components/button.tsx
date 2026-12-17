@@ -18,7 +18,7 @@ const Button = ({
   variant = "primary",
   className = "",
 }: ButtonProps) => {
-  const classes = `inline-flex h-10 items-center justify-center whitespace-nowrap rounded border px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed ${variants[variant]} ${className}`;
+  const classes = `inline-flex h-10 items-center justify-center whitespace-nowrap rounded border px-5 text-sm font-medium transition-[color,background-color,border-color,opacity,transform] duration-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100 motion-reduce:transition-none ${variants[variant]} ${className}`;
 
   if (href) {
     const isExternal = /^https?:/.test(href);

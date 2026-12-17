@@ -69,7 +69,7 @@ const Article = ({ article, related }: any) => {
             <p className="text-[14px] text-primary">
               By{" "}
               {isBoSacks(author) ? (
-                <Link href="/biography" rel="author" className="underline">
+                <Link href="/biography" rel="author" className="text-link">
                   {author}
                 </Link>
               ) : (
@@ -83,7 +83,7 @@ const Article = ({ article, related }: any) => {
             </time>
           </p>
           <p className="text-[14px] text-primary">
-            <Link href={categoryPath} className="underline">
+            <Link href={categoryPath} className="text-link">
               {category}
             </Link>
           </p>

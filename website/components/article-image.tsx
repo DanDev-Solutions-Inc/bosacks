@@ -36,7 +36,7 @@ const ArticleImage = ({ article, priority }: ArticleImageProps) => (
       fill
       sizes="(min-width: 640px) 380px, 100vw"
       priority={priority}
-      className="object-cover"
+      className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.04] motion-reduce:transition-none"
     />
   </div>
 );

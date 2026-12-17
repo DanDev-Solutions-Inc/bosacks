@@ -9,7 +9,11 @@ import { Arrow } from "./icons";
 
 const ArticleItem = ({ article }: ArticleItemProps) => {
   return (
-    <Link href={getArticlePath(article)} className="group flex flex-col">
+    <Link
+      href={getArticlePath(article)}
+      className="group flex flex-col"
+      data-reveal
+    >
       <ArticleImage article={article} />
       <h2 className="mt-4 text-lg font-bold leading-tight transition-colors group-hover:text-primary">
         {article.title}
@@ -21,7 +25,9 @@ const ArticleItem = ({ article }: ArticleItemProps) => {
         <time dateTime={article.publishedDate}>
           {dateHelper(article.publishedDate)}
         </time>
-        <Arrow />
+        <span className="transition-transform duration-500 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+          <Arrow />
+        </span>
       </div>
     </Link>
   );

@@ -21,6 +21,9 @@ module.exports = {
     },
     extend: {
       fontFamily: {},
+      transitionTimingFunction: {
+        "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
+      },
       colors: {
         primary: "#5C0E06",
         grey: "#858585",

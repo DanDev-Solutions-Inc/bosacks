@@ -39,8 +39,183 @@
   }
 }
 
-html {
-  scroll-behavior: smooth;
+/* Jump links glide to their section. Once smooth scrolling has started
+   (site-motion.tsx), it moves the page itself. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Important: ScrollTrigger writes the page's smooth value back inline. */
+  html.lenis {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Smooth scrolling (Lenis) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Motion. Each page's content rises in with CSS, so it starts with the first
+   paint and needs no script (<main> is new for every URL, layout/page.tsx).
+   Further down, cards and sections ease in as they are reached, and filter
+   results rise in as they arrive (site-motion.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-rise] > * {
+    animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  [data-rise] > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+
+  [data-rise] > :nth-child(n + 3) {
+    animation-delay: 140ms;
+  }
+
+  .fade-in {
+    animation: fade 400ms ease both;
+  }
+
+  /* Waits briefly so quick results don't flash the placeholders. */
+  .skeleton {
+    animation:
+      fade 300ms ease 120ms both,
+      pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 420ms infinite;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+::selection {
+  background: #5c0e06;
+  color: #fff;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Text link: a thin line under it, and on hover a full-strength line draws in
+   from the left, then leaves to the right. Background lines, so they follow
+   the text across line breaks. */
+.text-link,
+.article a,
+.advertise a,
+.publishing a {
+  text-decoration: none !important;
+  background-image: linear-gradient(currentColor, currentColor),
+    linear-gradient(rgb(92 14 6 / 0.35), rgb(92 14 6 / 0.35));
+  background-repeat: no-repeat;
+  background-position: right bottom, left bottom;
+  background-size: 0% 2px, 100% 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-bottom: 1px;
+  transition: background-size 450ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.text-link:hover,
+.article a:hover,
+.advertise a:hover,
+.publishing a:hover {
+  background-position: left bottom, left bottom;
+  background-size: 100% 2px, 100% 1px;
+}
+
+/* Footer links, on the dark footer: a line draws in from the left, then
+   leaves to the right. --rest: 100% keeps a faint line under it at rest. */
+.footer-link {
+  background-image: linear-gradient(currentColor, currentColor),
+    linear-gradient(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.35));
+  background-repeat: no-repeat;
+  background-position: right bottom, left bottom;
+  background-size: 0% 1px, var(--rest, 0%) 1px;
+  padding-bottom: 1px;
+  transition: background-size 450ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.footer-link:hover {
+  background-position: left bottom, left bottom;
+  background-size: 100% 1px, var(--rest, 0%) 1px;
+}
+
+/* Header links: a 2px brand line draws in from the left on hover, then
+   leaves to the right. It stays under the page you are on. */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 6px;
+  height: 2px;
+  background: #5c0e06;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.nav-link:hover::after,
+.nav-link[aria-current]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-link,
+  .article a,
+  .advertise a,
+  .publishing a,
+  .footer-link,
+  .nav-link::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .text-link,
+  .article a,
+  .advertise a,
+  .publishing a,
+  .footer-link:hover {
+    text-decoration: underline !important;
+  }
 }
 
 .infinite-scroll-component {
@@ -89,10 +264,9 @@ html {
   overflow: hidden !important;
 }
 
-div.article.text-grey a {
+.article a {
   color: #5c0e06;
   font-weight: 500;
-  text-decoration: underline;
 }
 
 .article p a {
@@ -103,14 +277,8 @@ div.article.text-grey a {
   padding-top: 0 !important;
 }
 
-.advertise a {
-  color: #5c0e06;
-  font-weight: 500;
-  text-decoration: underline;
-}
-
+.advertise a,
 .publishing a {
   color: #5c0e06;
   font-weight: 500;
-  text-decoration: underline;
 }
