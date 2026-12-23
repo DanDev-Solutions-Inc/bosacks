@@ -43,11 +43,13 @@ npm run start    # Run migration script
 
 ### Data Flow
 
-Content is authored in Sanity Studio (cms/) and fetched by the Next.js frontend via the Sanity client using GROQ queries. There are no Next.js API routes.
+Content is authored in Sanity Studio (cms/) and fetched by the Next.js frontend via the Sanity client using GROQ queries. The one API route, `pages/api/revalidate.ts`, rebuilds pages when Sanity's webhook reports a publish.
 
-- Initial page data is fetched in each page's `getServerSideProps`.
+- Pages are built with `getStaticProps` (incremental static regeneration) so Sanity is only queried when a page is rebuilt, not on every visit; the free Sanity plan blocks all API requests once its monthly quota is used. Each returns `revalidate` from `utils/server-helper.ts`, and article pages use `getStaticPaths` with no prebuilt paths and `fallback: "blocking"`. A publish in Sanity rebuilds the home, listing and settings pages and the article itself through the webhook (needs `SANITY_REVALIDATE_SECRET` in Vercel and the webhook set up in Sanity, see the route's comment); other edits show within the revalidate time.
+- `/[category]` stays on `getServerSideProps` because it reads `?page=`; `cachePage(res)` caches it at Vercel's edge for 10 minutes, as do the 1 hour headers in `sitemap.xml`, `llms.txt` and `rss.xml`.
+- The Sanity client uses the API CDN in the browser only. Server queries skip the CDN so a rebuild right after a publish gets the new content.
 - `/articles` also queries Sanity **directly from the browser** for search, sorting, category filtering, and infinite scroll, and the 404 page fetches the navbar and footer settings the same way (`hooks/useGlobal.ts`). This is why `next.config.js` inlines `SANITY_PROJECT_ID` and `SANITY_DATASET` through `env`. `client.tsx` ships to the browser, so never add a token to it. Outside production hosts, browser queries go through the `/sanity` rewrite in `next.config.js`, because Sanity's CORS allowlist rejects other origins.
-- Every page's `getServerSideProps` must return `global: await getLayoutGlobal()` so the navbar and footer links are in the HTML, and call `cachePage(res)` before returning props (not for 404s or redirects). Both are in `utils/server-helper.ts`. Published edits can take a minute or more to appear.
+- Every page's data function must return `global: await getLayoutGlobal()` so the navbar and footer links are in the HTML. Server-rendered pages also call `cachePage(res)` before returning props (not for 404s or redirects). Both are in `utils/server-helper.ts`.
 - Helpers in `groq-helper.ts` return a `[query, params]` tuple; call them as `client.fetch(...getArticleQuery(slug))`. Pass user input as `$params`, never by interpolating it into the query.
 
 The documented website env and the Studio both point at the `production` dataset. Project ID and dataset are hardcoded in `cms/sanity.config.ts` and `cms/sanity.cli.ts`.
@@ -102,6 +104,8 @@ The website requires a `.env.local` file:
 SANITY_PROJECT_ID=fcyjcwi3
 SANITY_DATASET=production
 ```
+
+`SANITY_REVALIDATE_SECRET` (Vercel only) must match the secret on the Sanity webhook that calls `/api/revalidate`.
 
 ## Sanity Content Models
 

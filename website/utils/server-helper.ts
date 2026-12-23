@@ -12,9 +12,21 @@ export const getLayoutGlobal = (): Promise<Global | null> =>
     return null;
   });
 
+// Seconds a page built with getStaticProps is served before the next visit
+// rebuilds it in the background. If Sanity fails during a rebuild, the last
+// good page keeps showing. Publishing in Sanity also rebuilds the pages it
+// affects straight away, through the webhook in pages/api/revalidate.ts.
+export const revalidate = {
+  // Pages that list the newest articles.
+  listing: 600,
+  // Articles and pages that rarely change.
+  page: 3600,
+};
+
+// For category pages, which stay server-rendered because they read ?page=.
 // Call only when the page renders, so 404s and redirects aren't cached.
 export const cachePage = (res: ServerResponse) =>
   res.setHeader(
     "Cache-Control",
-    "public, s-maxage=60, stale-while-revalidate=600"
+    `public, s-maxage=${revalidate.listing}, stale-while-revalidate=86400`
   );

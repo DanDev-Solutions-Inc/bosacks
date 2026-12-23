@@ -1,4 +1,4 @@
-import { GetServerSideProps } from "next";
+import { GetStaticProps } from "next";
 import { PortableText } from "@portabletext/react";
 
 import { client } from "@client";
@@ -12,7 +12,7 @@ import { Global } from "@interfaces/sanity/Global";
 import { publishedDateDesc } from "@utils/constants";
 import { getArticlesQuery } from "@utils/groq-helper";
 import { getNewsletterJsonLd } from "@utils/seo-helper";
-import { cachePage, getLayoutGlobal } from "@utils/server-helper";
+import { getLayoutGlobal, revalidate } from "@utils/server-helper";
 
 interface NewsletterPageProps {
   articles: Article[];
@@ -53,11 +53,10 @@ const Newsletter = ({ articles, global }: NewsletterPageProps) => (
 
 export default Newsletter;
 
-export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+export const getStaticProps: GetStaticProps = async () => {
   const [articles, global] = await Promise.all([
     client.fetch<Article[]>(...getArticlesQuery(publishedDateDesc, 0, 3)),
     getLayoutGlobal(),
   ]);
-  cachePage(res);
-  return { props: { articles, global } };
+  return { props: { articles, global }, revalidate: revalidate.listing };
 };

@@ -1,4 +1,4 @@
-import { GetServerSideProps, NextPage } from "next";
+import { GetStaticProps, NextPage } from "next";
 import Seo from "@components/seo";
 
 import { HomePageProps } from "@interfaces/HomePageProps";
@@ -10,7 +10,7 @@ import FeaturedArticle from "@components/featured-article";
 import ArticleItem from "@components/article-item";
 import { getArticlesQuery } from "@utils/groq-helper";
 import { getHomeJsonLd, siteDescription } from "@utils/seo-helper";
-import { cachePage, getLayoutGlobal } from "@utils/server-helper";
+import { getLayoutGlobal, revalidate } from "@utils/server-helper";
 import { publishedDateDesc } from "@utils/constants";
 
 const Home: NextPage<HomePageProps> = ({ articles }: HomePageProps) => {
@@ -40,15 +40,15 @@ const Home: NextPage<HomePageProps> = ({ articles }: HomePageProps) => {
   );
 };
 
-export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+export const getStaticProps: GetStaticProps = async () => {
   const [articles, global] = await Promise.all([
     client.fetch<Article[]>(...getArticlesQuery(publishedDateDesc, 0, 13)),
     getLayoutGlobal(),
   ]);
-  cachePage(res);
 
   return {
     props: { articles, global },
+    revalidate: revalidate.listing,
   };
 };
 
