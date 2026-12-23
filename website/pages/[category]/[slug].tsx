@@ -1,4 +1,4 @@
-import { GetServerSideProps } from "next";
+import { GetStaticPaths, GetStaticProps } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PortableText } from "@portabletext/react";
@@ -6,7 +6,7 @@ import { dateHelper } from "@utils/date-helper";
 
 import { client } from "@client";
 import { getArticleQuery, getRelatedArticlesQuery } from "@utils/groq-helper";
-import { cachePage, getLayoutGlobal } from "@utils/server-helper";
+import { getLayoutGlobal, revalidate } from "@utils/server-helper";
 import { formatCategory } from "@utils/string-helper";
 import {
   getCroppedDimensions,
@@ -121,18 +121,28 @@ const Article = ({ article, related }: any) => {
   );
 };
 
-export const getServerSideProps: GetServerSideProps = async (context) => {
+// Articles are built on their first visit, not at deploy time, and kept until
+// they are republished or the revalidate time passes.
+export const getStaticPaths: GetStaticPaths = async () => ({
+  paths: [],
+  fallback: "blocking",
+});
+
+export const getStaticProps: GetStaticProps = async (context) => {
   const { category, slug } = context.params as Record<string, string>;
   const [article, global] = await Promise.all([
     client.fetch(...getArticleQuery(slug)),
     getLayoutGlobal(),
   ]);
 
-  if (!article?.categorySlug) return { notFound: true };
+  if (!article?.categorySlug) {
+    return { notFound: true, revalidate: revalidate.page };
+  }
 
   if (category !== article.categorySlug.current) {
     return {
       redirect: { destination: getArticlePath(article), permanent: true },
+      revalidate: revalidate.page,
     };
   }
 
@@ -144,8 +154,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     ...newest.filter((item: any) => !older.some((o: any) => o._id === item._id)),
   ].slice(0, 3);
 
-  cachePage(context.res);
-  return { props: { article, related, global } };
+  return { props: { article, related, global }, revalidate: revalidate.page };
 };
 
 export default Article;

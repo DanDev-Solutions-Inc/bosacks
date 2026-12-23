@@ -8,13 +8,14 @@ const nextConfig = {
       { protocol: "https", hostname: "bosacks.vercel.app" },
     ],
   },
-  // Read-only access to public queries, used by client.tsx.
+  // Read-only access to public queries through Sanity's API CDN, used by
+  // client.tsx in the browser.
   async rewrites() {
     const query = `data/query/${process.env.SANITY_DATASET}`;
     return [
       {
         source: `/sanity/:version/${query}`,
-        destination: `https://${process.env.SANITY_PROJECT_ID}.api.sanity.io/:version/${query}`,
+        destination: `https://${process.env.SANITY_PROJECT_ID}.apicdn.sanity.io/:version/${query}`,
       },
     ];
   },

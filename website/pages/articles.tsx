@@ -1,4 +1,4 @@
-import { GetServerSideProps, NextPage } from "next";
+import { GetStaticProps, NextPage } from "next";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 import { client } from "@client";
@@ -19,7 +19,7 @@ import {
   getItemsQuery,
 } from "@utils/groq-helper";
 import { publishedDateDesc, itemsPerPage } from "@utils/constants";
-import { cachePage, getLayoutGlobal } from "@utils/server-helper";
+import { getLayoutGlobal, revalidate } from "@utils/server-helper";
 import { Category } from "@interfaces/sanity/Category";
 import { ArticlesPageProps } from "@interfaces/ArticlesPageProps";
 import useArticles from "../hooks/useArticles";
@@ -179,7 +179,7 @@ const Articles: NextPage<ArticlesPageProps> = ({
   );
 };
 
-export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+export const getStaticProps: GetStaticProps = async () => {
   const [categories, totalArticles, articles, global] = await Promise.all([
     client.fetch<Category[]>(...getItemsQuery("category")),
     client.fetch<number>(...getCountQuery("article")),
@@ -188,10 +188,10 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     ),
     getLayoutGlobal(),
   ]);
-  cachePage(res);
 
   return {
     props: { articles, categories, totalArticles, global },
+    revalidate: revalidate.listing,
   };
 };
 
