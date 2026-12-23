@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MouseEvent } from "react";
 
 import { FiltersProps } from "@interfaces/FiltersProps";
+import { trackEvent } from "@utils/analytics-helper";
 import { publishedDateAsc, publishedDateDesc } from "@utils/constants";
 import { getCategoryPath } from "@utils/seo-helper";
 import { formatCategory } from "@utils/string-helper";
@@ -17,12 +18,19 @@ const Filters = ({
   totalArticles,
   onChange,
 }: FiltersProps) => {
+  const onCategoryChange = (title: string) => {
+    trackEvent("Category Filter", {
+      category: title ? formatCategory(title) : "All",
+    });
+    onChange({ category: title });
+  };
+
   // The chips are real links to each category's page, so search engines and
   // modified clicks (new tab) still reach it. A plain click filters in place.
   const onCategoryClick = (event: MouseEvent, title: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    onChange({ category: filters.category === title ? "" : title });
+    onCategoryChange(filters.category === title ? "" : title);
   };
 
   return (
@@ -71,11 +79,15 @@ const Filters = ({
         )}
       </div>
       <div className="mt-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <nav aria-label="Categories" className="flex flex-wrap gap-2">
+        <nav
+          aria-label="Categories"
+          className="flex flex-wrap gap-2"
+          data-track-ignore
+        >
           <button
             type="button"
             aria-current={filters.category === "" ? "true" : undefined}
-            onClick={() => onChange({ category: "" })}
+            onClick={() => onCategoryChange("")}
             className={chipClass}
           >
             All
@@ -96,7 +108,12 @@ const Filters = ({
           Sort
           <select
             className="h-9 rounded-full border border-neutral-300 bg-white pl-4 text-sm text-black outline-none transition-colors duration-300 hover:border-primary focus:border-primary"
-            onChange={(e) => onChange({ order: e.target.value })}
+            onChange={(e) => {
+              trackEvent("Article Sort", {
+                order: e.target.value === publishedDateAsc ? "oldest" : "newest",
+              });
+              onChange({ order: e.target.value });
+            }}
             value={filters.order}
           >
             <option value={publishedDateDesc}>Newest first</option>

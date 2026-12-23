@@ -12,7 +12,10 @@ const Footer = () => {
   const global = useGlobal();
 
   return (
-    <div className="bg-primary text-white pt-10 pb-6 md:pt-12">
+    <div
+      className="bg-primary text-white pt-10 pb-6 md:pt-12"
+      data-track-area="footer"
+    >
       <div className="container grid md:grid-cols-2 gap-10">
         <div>
           <h3 className="font-bold mb-3">BoSacks Newsletter - Since 1993</h3>

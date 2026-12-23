@@ -101,14 +101,14 @@ const Article = ({ article, related }: any) => {
             />
           )}
         </div>
-        <div className="article text-[#333]">
+        <div className="article text-[#333]" data-track-area="article body">
           {article.body && (
             <PortableText value={article.body} components={components} />
           )}
         </div>
       </article>
       {related.length > 0 && (
-        <section className="container mt-12">
+        <section className="container mt-12" data-track-area="related articles">
           <h2 className="mb-6 text-[22px] font-bold">More from {category}</h2>
           <ArticleGrid>
             {related.map((item: any) => (

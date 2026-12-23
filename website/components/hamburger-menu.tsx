@@ -38,7 +38,7 @@ const HamburgerMenu = ({ onClose, global }: HamburgerMenuProps) => {
       onClose={onClose}
       width="100%"
     >
-      <div inert={!isOpen}>
+      <div inert={!isOpen} data-track-area="mobile menu">
         <div className="border-b border-neutral-200">
           <div className="container flex h-20 items-center justify-between">
             <LogoLink onClick={onClose} />
