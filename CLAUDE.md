@@ -84,7 +84,11 @@ Every page renders `components/seo.tsx`, which needs a unique `title`, `descript
 
 ### Motion
 
-`components/site-motion.tsx` (GSAP and Lenis) runs smooth scrolling, gliding same-page links, and scroll reveals, and is off when the visitor asks for reduced motion. Mark elements `data-reveal` (or a list `data-reveal-group`) to ease them in when they are reached; any that are added later, such as filter results, rise in as they arrive. `<main>` is keyed by URL in `layout/page.tsx`, so each page's content rises in with CSS (`[data-rise]` in `globals.css`). Use `scrollToTop()` from `site-motion.tsx`, not `window.scrollTo`. Hover link styles are the `text-link`, `nav-link` and `footer-link` classes in `globals.css`.
+`components/site-motion.tsx` (GSAP and Lenis) runs smooth scrolling, gliding same-page links, and scroll reveals, and is off when the visitor asks for reduced motion. Mark elements `data-reveal` (or a list `data-reveal-group`) to ease them in when they are reached; any that are added later, such as filter results, rise in as they arrive. `<main>` is keyed by URL in `layout/page.tsx` (except the `/articles` filters, so typing keeps its focus), so each page's content rises in with CSS (`[data-rise]` in `globals.css`). Use `scrollToTop()` from `site-motion.tsx`, not `window.scrollTo`. Hover link styles are the `text-link`, `nav-link` and `footer-link` classes in `globals.css`.
+
+### Analytics
+
+`components/click-tracking.tsx` reports every link and button click to Vercel Analytics, so new ones need no code. Name a part of the page with `data-track-area`; use `data-track-ignore` on controls that send their own event. Send other events with `trackEvent` from `utils/analytics-helper.ts`, and never include what a visitor typed.
 
 ### Path Aliases (website)
 

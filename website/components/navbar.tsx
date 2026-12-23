@@ -20,7 +20,7 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="border-b border-neutral-200">
+      <header className="border-b border-neutral-200" data-track-area="header">
         <div className="container flex h-20 items-center justify-between md:h-24">
           <LogoLink />
           <nav className="hidden items-center gap-6 md:flex" aria-label="Main">

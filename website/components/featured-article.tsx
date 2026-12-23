@@ -14,6 +14,7 @@ const FeaturedArticle = ({ article }: FeaturedArticleProps) => {
     <section
       className="container mb-10 grid gap-6 md:mb-12 md:grid-cols-[2fr_3fr]"
       data-reveal
+      data-track-area="featured article"
     >
       <Link href={path} className="group">
         <ArticleImage article={article} priority />

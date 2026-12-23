@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { client } from "@client";
 import { Article } from "@interfaces/sanity/Article";
 import { Category } from "@interfaces/sanity/Category";
+import { trackEvent } from "@utils/analytics-helper";
 import {
   itemsPerPage,
   publishedDateAsc,
@@ -20,6 +21,9 @@ export interface ArticleFilters {
 type Status = "idle" | "loading" | "loadingMore" | "error";
 
 const searchDelay = 350;
+// How long results must stand before a search is reported, so a pause halfway
+// through a word doesn't count as one.
+const searchReportDelay = 1500;
 
 const defaultFilters: ArticleFilters = {
   search: "",
@@ -87,12 +91,28 @@ const useArticles = (
   const latestRequest = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // A typed search that has not been reported yet, and its result count.
+  const typed = useRef(false);
+  const searchResults = useRef<number | null>(null);
+  const reportTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // Sends how many results a search found, never what was typed.
+  const reportSearch = useCallback(() => {
+    clearTimeout(reportTimer.current);
+    if (searchResults.current === null) return;
+    trackEvent("Article Search", { results: searchResults.current });
+    searchResults.current = null;
+    typed.current = false;
+  }, []);
+
   useEffect(
     () => () => {
       clearTimeout(timer.current);
       latestRequest.current++;
+      // Opening a result right away still counts as a search.
+      reportSearch();
     },
-    []
+    [reportSearch]
   );
 
   const load = useCallback(
@@ -125,6 +145,10 @@ const useArticles = (
         // An empty page means there is nothing left, whatever the count says.
         setTotal(items.length ? count : existing.length);
         setStatus("idle");
+        if (!start && typed.current) {
+          searchResults.current = count;
+          reportTimer.current = setTimeout(reportSearch, searchReportDelay);
+        }
       } catch (e) {
         if (request !== latestRequest.current) return;
         console.error((e as Error).message);
@@ -136,7 +160,7 @@ const useArticles = (
         setStatus("error");
       }
     },
-    []
+    [reportSearch]
   );
 
   // Shallow routing keeps the page's server data, and the URL only changes
@@ -154,6 +178,8 @@ const useArticles = (
   const apply = useCallback(
     (next: ArticleFilters, delay: number, onSettle?: () => void) => {
       clearTimeout(timer.current);
+      clearTimeout(reportTimer.current);
+      searchResults.current = null;
       latestRequest.current++;
       current.current = next;
       setFilters(next);
@@ -184,7 +210,9 @@ const useArticles = (
     if (!router.isReady) return;
     const sync = () => {
       const fromUrl = readUrl(window.location.search, categories);
-      if (!sameFilters(fromUrl, current.current)) apply(fromUrl, 0);
+      if (sameFilters(fromUrl, current.current)) return;
+      typed.current = false;
+      apply(fromUrl, 0);
     };
     sync();
     window.addEventListener("popstate", sync);
@@ -194,6 +222,7 @@ const useArticles = (
   const updateFilters = (changes: Partial<ArticleFilters>) => {
     const next = { ...filters, ...changes };
     const typing = changes.search !== undefined && Object.keys(changes).length === 1;
+    if (changes.search !== undefined) typed.current = !!next.search.trim();
     apply(next, typing ? searchDelay : 0, () =>
       writeUrl(next, typing ? "replace" : "push")
     );
