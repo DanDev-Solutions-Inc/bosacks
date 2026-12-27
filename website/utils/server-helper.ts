@@ -19,8 +19,10 @@ export const getLayoutGlobal = (): Promise<Global | null> =>
 export const revalidate = {
   // Pages that list the newest articles.
   listing: 600,
-  // Articles and pages that rarely change.
-  page: 3600,
+  // Articles and pages that rarely change. Crawlers revisit the same old
+  // articles many times a day, so a short time here means a rebuild on almost
+  // every crawl. Edits still show straight away through the webhook.
+  page: 86400,
 };
 
 // For category pages, which stay server-rendered because they read ?page=.

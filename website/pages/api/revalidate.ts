@@ -20,6 +20,8 @@ const sitePages = [
   "/publishing-links",
 ];
 
+const cdnSettleMs = 5000;
+
 interface WebhookBody {
   _type?: string;
   slug?: string | null;
@@ -73,6 +75,11 @@ export default async function handler(
       `/${payload.categorySlug}/${encodeURIComponent(payload.slug)}`
     );
   }
+
+  // Pages read through Sanity's API CDN, which drops its cached copy shortly
+  // after a publish. Waiting a moment keeps the rebuild from reading the old
+  // version.
+  await new Promise((resolve) => setTimeout(resolve, cdnSettleMs));
 
   // A deleted or moved article has no page to rebuild, so one failure
   // shouldn't stop the others.
